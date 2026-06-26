@@ -1,5 +1,12 @@
 {
   "dependencies": {
+    "com.leopotam.ecslite": {
+      "version": "https://github.com/Leopotam/ecslite.git",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "d46f3b209ea163810823aeea7d2610d38ad6cdf8"
+    },
     "com.unity.2d.animation": {
       "version": "15.1.0",
       "depth": 0,
