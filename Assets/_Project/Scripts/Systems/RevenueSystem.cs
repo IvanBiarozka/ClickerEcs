@@ -1,4 +1,5 @@
 using ClickToEarn.Components;
+using ClickToEarn.Views;
 using Leopotam.EcsLite;
 using Leopotam.EcsLite.Di;
 
@@ -28,9 +29,17 @@ namespace ClickToEarn.Systems
             //_revenuePool = _world.GetPool<RevenueComponent>();
             foreach (int entity in _revenueFilter.Value)
             {
-                ref RevenueComponent revenueComponent = ref _revenuePool.Value.Get(entity);
-                if(revenueComponent.IsAvailable)
-                    revenueComponent.businessView.unlockButton.onClick.Invoke();
+                ref readonly RevenueComponent revenueComponent = ref _revenuePool.Value.Get(entity);
+                var view = revenueComponent.businessView;
+
+                if (revenueComponent.IsAvailable)
+                {
+                    view.UnlockBusiness();
+                }
+                else
+                {
+                    SetupUnlockListener(entity, view);
+                }
             }
         }
 
@@ -39,9 +48,19 @@ namespace ClickToEarn.Systems
             foreach (int entity in _revenueFilter.Value)
             {
                 ref RevenueComponent revenueComponent = ref _revenuePool.Value.Get(entity);
-                if(revenueComponent.IsAvailable)
+                if (revenueComponent.IsAvailable)
                     revenueComponent.businessView.UpdateRevenueText(revenueComponent.revenuePerSecond);
             }
+        }
+
+        private void SetupUnlockListener(int entity, BusinessView view)
+        {
+            view.unlockButton.onClick.AddListener(() =>
+            {
+                ref RevenueComponent revenueComponent = ref _revenuePool.Value.Get(entity);
+                revenueComponent.IsAvailable = true;
+                view.UnlockBusiness();
+            });
         }
     }
 }

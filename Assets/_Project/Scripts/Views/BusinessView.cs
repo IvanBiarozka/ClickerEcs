@@ -32,9 +32,10 @@ namespace ClickToEarn.Views
             Debug.Log("Button clicked!");
         }
 
-        private void UnlockBusiness()
+        public void UnlockBusiness()
         {
             lockPanel.SetActive(false);
+            unlockButton.interactable = false;
         }
 
         public void UpdateRevenueText(float revenuePerSecond)
