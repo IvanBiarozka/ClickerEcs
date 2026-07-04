@@ -8,5 +8,6 @@ namespace ClickToEarn.Components
     {
         public float revenuePerSecond;
         public BusinessView businessView;
+        public bool IsAvailable;
     }
 }

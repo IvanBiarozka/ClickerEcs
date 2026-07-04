@@ -4,7 +4,7 @@ using Leopotam.EcsLite.Di;
 
 namespace ClickToEarn.Systems
 {
-    public class RevenueSystem : IEcsRunSystem
+    public class RevenueSystem : IEcsInitSystem, IEcsRunSystem
     {
         /// <summary>
         /// Manual injection
@@ -19,20 +19,28 @@ namespace ClickToEarn.Systems
         private readonly EcsFilterInject<Inc<RevenueComponent>> _revenueFilter = default;
         private readonly EcsPoolInject<RevenueComponent> _revenuePool = default;
 
-        // for manual injection
-        //
-        // public void Init(IEcsSystems systems)
-        // {
-        //     //_filter = _world.Filter<RevenueComponent>().End();
-        //     //_revenuePool = _world.GetPool<RevenueComponent>();
-        // }
+        
+        public void Init(IEcsSystems systems)
+        {
+            // for manual injection
+            //
+            //_filter = _world.Filter<RevenueComponent>().End();
+            //_revenuePool = _world.GetPool<RevenueComponent>();
+            foreach (int entity in _revenueFilter.Value)
+            {
+                ref RevenueComponent revenueComponent = ref _revenuePool.Value.Get(entity);
+                if(revenueComponent.IsAvailable)
+                    revenueComponent.businessView.unlockButton.onClick.Invoke();
+            }
+        }
 
         public void Run(IEcsSystems systems)
         {
             foreach (int entity in _revenueFilter.Value)
             {
                 ref RevenueComponent revenueComponent = ref _revenuePool.Value.Get(entity);
-                revenueComponent.businessView.UpdateRevenueText(revenueComponent.revenuePerSecond);
+                if(revenueComponent.IsAvailable)
+                    revenueComponent.businessView.UpdateRevenueText(revenueComponent.revenuePerSecond);
             }
         }
     }
