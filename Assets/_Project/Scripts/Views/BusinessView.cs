@@ -11,7 +11,6 @@ namespace ClickToEarn.Views
         [field: SerializeField] public Button unlockButton { get; private set; }
         [SerializeField] private TextMeshProUGUI revenueText;
         [SerializeField] private GameObject lockPanel;
-        public bool TryUnlock {get; private set;}
 
         private void OnEnable()
         {

@@ -28,9 +28,6 @@ namespace ClickToEarn.Systems
                 BusinessView businessView = revenue.businessView;
                 businessView.unlockButton.onClick.AddListener(() =>
                 {
-                    // if(businessView.TryUnlock)
-                    //     return;
-                    //businessView.TryUnlockBusiness();
                     _businessPool.Value.Add(entity);
                 });
             }

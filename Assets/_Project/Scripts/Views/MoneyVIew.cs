@@ -8,11 +8,8 @@ namespace ClickToEarn.Views
     {
         [SerializeField] private TextMeshProUGUI _moneyText;
 
-        private float _currentMoney = 0f;
-
         public void UpdateMoneyText(float money)
         {
-            //_currentMoney += money;
             _moneyText.text = $"Money: {money:F1}";
         }
     }
