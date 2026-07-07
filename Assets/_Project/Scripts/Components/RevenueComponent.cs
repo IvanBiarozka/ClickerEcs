@@ -9,5 +9,6 @@ namespace ClickToEarn.Components
         public float revenuePerSecond;
         public BusinessView businessView;
         public bool IsAvailable;
+        public float priceToOpen;
     }
 }

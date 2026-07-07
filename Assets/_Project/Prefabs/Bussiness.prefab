@@ -1454,6 +1454,7 @@ MonoBehaviour:
     revenuePerSecond: 1
     businessView: {fileID: 4467032548050351018}
     IsAvailable: 0
+    priceToOpen: 0
 --- !u!114 &4467032548050351018
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -12,8 +12,8 @@ namespace ClickToEarn.Views
 
         public void UpdateMoneyText(float money)
         {
-            _currentMoney += money;
-            _moneyText.text = $"Money: {_currentMoney:F1}";
+            //_currentMoney += money;
+            _moneyText.text = $"Money: {money:F1}";
         }
     }
 }
