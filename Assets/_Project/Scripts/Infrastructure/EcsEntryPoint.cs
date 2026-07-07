@@ -3,11 +3,13 @@ using Leopotam.EcsLite.Di;
 using UnityEngine;
 using Voody.UniLeo.Lite;
 using ClickToEarn.Systems;
+using Leopotam.EcsLite.Unity.Ugui;
 
 namespace ClickToEarn.Infrastructure
 {
     public class EcsEntryPoint : MonoBehaviour
     {
+        [SerializeField] private EcsUguiEmitter emitter;
         private EcsWorld _world;
         private EcsSystems _systems;
 
@@ -46,12 +48,14 @@ namespace ClickToEarn.Infrastructure
         private void AddSystems()
         {
             _systems.Add(new RevenueSystem())
+                .Add(new UnlockBusinessSystem())
+                .InjectUgui(emitter)
                 .Inject();
         }
 
         private void AddOneFrames()
         {
-            
+            //_systems.OneFrame<UnlockBusinessEvent>();
         }
 
         private void AddInjections()
