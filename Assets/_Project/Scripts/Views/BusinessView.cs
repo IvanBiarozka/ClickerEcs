@@ -6,27 +6,31 @@ namespace ClickToEarn.Views
 {
     public class BusinessView : MonoBehaviour
     {
-        [field: SerializeField] public Button firstImprovementButton { get; private set; }
-        [field: SerializeField] public Button secondImprovementButton { get; private set; }
+        [field: SerializeField] public Button smallImprovementButton { get; private set; }
+        [field: SerializeField] public Button hugeImprovementButton { get; private set; }
         [field: SerializeField] public Button unlockButton { get; private set; }
         [SerializeField] private TextMeshProUGUI revenueText;
+        [SerializeField] private TextMeshProUGUI levelText;
         [SerializeField] private GameObject lockPanel;
 
-        private void OnEnable()
+        public void SetLevelText(int level)
         {
-            firstImprovementButton.onClick.AddListener(OnButtonClicked);
-            secondImprovementButton.onClick.AddListener(OnButtonClicked);
+            levelText.text = $"Level: {level}";
         }
 
-        private void OnDisable()
+        public void SetRevenueText(float revenue)
         {
-            firstImprovementButton.onClick.RemoveListener(OnButtonClicked);
-            secondImprovementButton.onClick.RemoveListener(OnButtonClicked);
+            revenueText.text = $"Revenue:\n {revenue:F1}$";
         }
 
-        private void OnButtonClicked()
+        public void BuySmallImprovement()
         {
-            Debug.Log("Button clicked!");
+            smallImprovementButton.interactable = false;
+        }
+
+        public void BuyHugeImprovement()
+        {
+            hugeImprovementButton.interactable = false;
         }
 
         public void UnlockBusiness()

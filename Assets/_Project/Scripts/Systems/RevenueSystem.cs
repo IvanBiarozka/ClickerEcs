@@ -1,5 +1,4 @@
 using ClickToEarn.Components;
-using ClickToEarn.Views;
 using Leopotam.EcsLite;
 using Leopotam.EcsLite.Di;
 using UnityEngine;
@@ -28,7 +27,7 @@ namespace ClickToEarn.Systems
             foreach (int revenueEntity in _revenueFilter.Value)
             {
                 ref RevenueComponent revenueComponent = ref _revenuePool.Value.Get(revenueEntity);
-                if (revenueComponent.IsAvailable)
+                if (revenueComponent.isAvailable)
                 {
                     revenueComponent.businessView.UnlockBusiness();
                 }
@@ -43,9 +42,10 @@ namespace ClickToEarn.Systems
                 foreach (int entity in _revenueFilter.Value)
                 {
                     ref RevenueComponent revenueComponent = ref _revenuePool.Value.Get(entity);
-                    if (revenueComponent.IsAvailable)
+                    if (revenueComponent.isAvailable)
                     {
-                        bankComponent.bankBalance += revenueComponent.revenuePerSecond * Time.deltaTime;
+                        bankComponent.bankBalance += 
+                            revenueComponent.GetTotalRevenuePerSecond() * Time.deltaTime;
                         bankComponent.moneyView.UpdateMoneyText(bankComponent.bankBalance);
                     }
                 }

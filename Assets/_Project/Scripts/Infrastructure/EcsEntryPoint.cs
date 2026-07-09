@@ -47,8 +47,10 @@ namespace ClickToEarn.Infrastructure
 
         private void AddSystems()
         {
-            _systems.Add(new RevenueSystem())
+            _systems.Add(new InitBusinessSystem())
+                .Add(new RevenueSystem())
                 .Add(new UnlockBusinessSystem())
+                .Add(new ImproveBusinessSystem())
                 .InjectUgui(emitter)
                 .Inject();
         }
