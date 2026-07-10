@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 8162395110094107100}
   - component: {fileID: 6196807651015522053}
   m_Layer: 5
-  m_Name: Text (TMP)
+  m_Name: LvlUpTMP
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -271,7 +271,7 @@ GameObject:
   - component: {fileID: 4052932155668193365}
   - component: {fileID: 1978662755744695046}
   m_Layer: 5
-  m_Name: UpgradeButton1
+  m_Name: SmallImproveButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -391,7 +391,7 @@ GameObject:
   - component: {fileID: 5496232373761198749}
   - component: {fileID: 8094690236195581819}
   m_Layer: 5
-  m_Name: Text (TMP)
+  m_Name: UnlockTMP
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -875,7 +875,7 @@ GameObject:
   - component: {fileID: 1012668537348224521}
   - component: {fileID: 1722803802082967389}
   m_Layer: 5
-  m_Name: Text (TMP)
+  m_Name: HugeImproveTMP
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1013,7 +1013,7 @@ GameObject:
   - component: {fileID: 1484371744581144969}
   - component: {fileID: 4034589722365220218}
   m_Layer: 5
-  m_Name: UpgradeButton2
+  m_Name: HugeImproveButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1208,7 +1208,7 @@ GameObject:
   - component: {fileID: 5730197732566003005}
   - component: {fileID: 4207414670242754501}
   m_Layer: 5
-  m_Name: Text (TMP)
+  m_Name: SmallImproveTMP
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1452,17 +1452,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RevenueComponentProvider
   value:
-    revenuePerSecond: 1
-    level: 0
+    businessDataContainer: {fileID: 0}
     businessView: {fileID: 4467032548050351018}
+    level: 0
     isAvailable: 0
-    priceToOpen: 0
     isSmallImproved: 0
-    smallImprovementPrice: 0
-    smallImprovementPercent: 0
     isHugeImproved: 0
-    hugeImprovementPrice: 0
-    hugeImprovementPercent: 0
 --- !u!114 &4467032548050351018
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1478,9 +1473,14 @@ MonoBehaviour:
   <smallImprovementButton>k__BackingField: {fileID: 1978662755744695046}
   <hugeImprovementButton>k__BackingField: {fileID: 4034589722365220218}
   <unlockButton>k__BackingField: {fileID: 2044178385744972389}
+  <lvlUpButton>k__BackingField: {fileID: 8558107111676461813}
+  lockPanel: {fileID: 9055415087853954681}
   revenueText: {fileID: 5017002014149959393}
   levelText: {fileID: 1037856884482102243}
-  lockPanel: {fileID: 9055415087853954681}
+  smallImproveText: {fileID: 4207414670242754501}
+  hugeImproveText: {fileID: 1722803802082967389}
+  unlockText: {fileID: 8094690236195581819}
+  lvlUpText: {fileID: 6196807651015522053}
 --- !u!1 &4896489273996681156
 GameObject:
   m_ObjectHideFlags: 0

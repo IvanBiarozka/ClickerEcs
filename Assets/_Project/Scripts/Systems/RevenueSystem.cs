@@ -45,7 +45,7 @@ namespace ClickToEarn.Systems
                     if (revenueComponent.isAvailable)
                     {
                         bankComponent.bankBalance += 
-                            revenueComponent.GetTotalRevenuePerSecond() * Time.deltaTime;
+                            revenueComponent.TotalRevenuePerSecond * Time.deltaTime;
                         bankComponent.moneyView.UpdateMoneyText(bankComponent.bankBalance);
                     }
                 }

@@ -25,10 +25,10 @@ namespace ClickToEarn.Systems
                     if(revenue.isAvailable)
                         continue;
 
-                    if(revenue.priceToOpen <= bank.bankBalance)
+                    if(revenue.businessDataContainer.PriceToOpen <= bank.bankBalance)
                     {
                         revenue.isAvailable = true;
-                        bank.bankBalance -= revenue.priceToOpen;
+                        bank.bankBalance -= revenue.businessDataContainer.PriceToOpen;
                         bank.moneyView.UpdateMoneyText(bank.bankBalance);
                         revenue.businessView.UnlockBusiness();
                         revenue.businessView.unlockButton.onClick.RemoveAllListeners();

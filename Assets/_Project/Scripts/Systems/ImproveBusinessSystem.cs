@@ -28,12 +28,12 @@ namespace ClickToEarn.Systems
                     if(!revenue.isAvailable)
                         continue;
 
-                    if(revenue.smallImprovementPrice <= bank.bankBalance)
+                    if(revenue.businessDataContainer.SmallImprovementPrice <= bank.bankBalance)
                     {
                         revenue.isSmallImproved = true;
-                        bank.bankBalance -= revenue.smallImprovementPrice;
+                        bank.bankBalance -= revenue.businessDataContainer.SmallImprovementPrice;
                         bank.moneyView.UpdateMoneyText(bank.bankBalance);
-                        revenue.businessView.SetRevenueText(revenue.GetTotalRevenuePerSecond());
+                        revenue.businessView.SetRevenueText(revenue.TotalRevenuePerSecond);
                         revenue.businessView.BuySmallImprovement();
                         revenue.businessView.smallImprovementButton.onClick.RemoveAllListeners();
                     }
@@ -46,12 +46,12 @@ namespace ClickToEarn.Systems
                     if(!revenue.isAvailable)
                         continue;
 
-                    if(revenue.hugeImprovementPrice <= bank.bankBalance)
+                    if(revenue.businessDataContainer.HugeImprovementPrice <= bank.bankBalance)
                     {
                         revenue.isHugeImproved = true;
-                        bank.bankBalance -= revenue.hugeImprovementPrice;
+                        bank.bankBalance -= revenue.businessDataContainer.HugeImprovementPrice;
                         bank.moneyView.UpdateMoneyText(bank.bankBalance);
-                        revenue.businessView.SetRevenueText(revenue.GetTotalRevenuePerSecond());
+                        revenue.businessView.SetRevenueText(revenue.TotalRevenuePerSecond);
                         revenue.businessView.BuyHugeImprovement();
                         revenue.businessView.hugeImprovementButton.onClick.RemoveAllListeners();
                     }

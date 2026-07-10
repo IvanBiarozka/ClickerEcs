@@ -13,16 +13,21 @@ namespace ClickToEarn.Systems
         private readonly EcsPoolInject<UnlockBusinessEvent> _unlocBusinessPool = default;
         private readonly EcsPoolInject<SmallImproveBusinessEvent> _smallImproveBusinessPool = default;
         private readonly EcsPoolInject<HugeImproveBusinessEvent> _hugeImproveBusinessPool = default;
+        private readonly EcsPoolInject<LevelUpBusinessEvent> _levelUpPool = default;
 
         public void Init(IEcsSystems systems)
         {
             foreach (int entity in _revenueFilter.Value)
             {
-                ref RevenueComponent revenue = ref _revenuePool.Value.Get(entity);
+                ref readonly RevenueComponent revenue = ref _revenuePool.Value.Get(entity);
                 BusinessView businessView = revenue.businessView;
    
-                businessView.SetLevelText(1);
-                businessView.SetRevenueText(revenue.GetTotalRevenuePerSecond());
+                businessView.SetSmallImprovePrice(revenue.businessDataContainer.SmallImprovementPrice);
+                businessView.SetHugeImprovePrice(revenue.businessDataContainer.HugeImprovementPrice);
+                businessView.SetUnlockPrice(revenue.businessDataContainer.PriceToOpen);
+                businessView.SetLevelUpPrice(revenue.LevelUpPrice);
+                businessView.SetLevelText(revenue.level);
+                businessView.SetRevenueText(revenue.TotalRevenuePerSecond);
 
                 businessView.unlockButton.onClick.AddListener(() =>
                 {
@@ -35,6 +40,10 @@ namespace ClickToEarn.Systems
                 businessView.hugeImprovementButton.onClick.AddListener(() =>
                 {
                     _hugeImproveBusinessPool.Value.Add(entity);
+                });
+                businessView.lvlUpButton.onClick.AddListener(() =>
+                {
+                    _levelUpPool.Value.Add(entity);
                 });
             }
         }

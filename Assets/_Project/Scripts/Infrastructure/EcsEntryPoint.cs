@@ -51,6 +51,7 @@ namespace ClickToEarn.Infrastructure
                 .Add(new RevenueSystem())
                 .Add(new UnlockBusinessSystem())
                 .Add(new ImproveBusinessSystem())
+                .Add(new LevelUpBusinessSystem())
                 .InjectUgui(emitter)
                 .Inject();
         }
