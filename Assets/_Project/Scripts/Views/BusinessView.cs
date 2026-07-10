@@ -20,14 +20,7 @@ namespace ClickToEarn.Views
         [SerializeField] private TextMeshProUGUI hugeImproveText;
         [SerializeField] private TextMeshProUGUI unlockText;
         [SerializeField] private TextMeshProUGUI lvlUpText;
-        
-        public void SetPricesText(RevenueComponent revenue)
-        {
-            smallImproveText.text = $"Improve\n {revenue.businessDataContainer.SmallImprovementPrice}";
-            hugeImproveText.text = $"Improve\n {revenue.businessDataContainer.HugeImprovementPrice}";
-            unlockText.text = $"Unlock\n {revenue.businessDataContainer.PriceToOpen}";
-            lvlUpText.text = $"Level up\n {revenue.LevelUpPrice}";
-        }
+        [SerializeField] private Slider lvlSlider;
 
         public void SetSmallImprovePrice(float price) => smallImproveText.text = $"Improve\n {price}$";
         
@@ -40,6 +33,8 @@ namespace ClickToEarn.Views
         public void SetLevelText(int level) => levelText.text = $"Level: {level}";
         
         public void SetRevenueText(float revenue) => revenueText.text = $"Revenue:\n {revenue:F1}$";
+
+        public void UpdateLevelSlider(int level, int maxLevel) => lvlSlider.value = (float)level / maxLevel;
         
         public void BuySmallImprovement() => smallImprovementButton.interactable = false;
         

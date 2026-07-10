@@ -859,7 +859,7 @@ MonoBehaviour:
   m_MinValue: 0
   m_MaxValue: 1
   m_WholeNumbers: 0
-  m_Value: 1
+  m_Value: 0
   m_OnValueChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -1454,7 +1454,7 @@ MonoBehaviour:
   value:
     businessDataContainer: {fileID: 0}
     businessView: {fileID: 4467032548050351018}
-    level: 0
+    level: 1
     isAvailable: 0
     isSmallImproved: 0
     isHugeImproved: 0
@@ -1481,6 +1481,7 @@ MonoBehaviour:
   hugeImproveText: {fileID: 1722803802082967389}
   unlockText: {fileID: 8094690236195581819}
   lvlUpText: {fileID: 6196807651015522053}
+  lvlSlider: {fileID: 8439858552682438746}
 --- !u!1 &4896489273996681156
 GameObject:
   m_ObjectHideFlags: 0

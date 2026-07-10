@@ -28,6 +28,7 @@ namespace ClickToEarn.Systems
                 businessView.SetLevelUpPrice(revenue.LevelUpPrice);
                 businessView.SetLevelText(revenue.level);
                 businessView.SetRevenueText(revenue.TotalRevenuePerSecond);
+                businessView.UpdateLevelSlider(revenue.level, revenue.businessDataContainer.MaxLevel);
 
                 businessView.unlockButton.onClick.AddListener(() =>
                 {

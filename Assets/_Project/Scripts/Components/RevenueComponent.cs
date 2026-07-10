@@ -12,20 +12,17 @@ namespace ClickToEarn.Components
         public BusinessView businessView;
         [Min(1)] public int level; 
 
-        [Header("Unlock data")]
+        [Header("Improve data")]
         public bool isAvailable;
         public bool isSmallImproved;
         public bool isHugeImproved;
 
         public float TotalRevenuePerSecond =>
-        
-            //float coeff_1 = isSmallImproved ? businessDataContainer.SmallImprovementPercent / 100f : 0f;
-            //float coeff_2 = isHugeImproved ? businessDataContainer.HugeImprovementPercent / 100f : 0f;
             level * businessDataContainer.RevenuePerSecond 
                 * (1 + businessDataContainer.SmallImprovementPercent * Convert.ToInt16(isSmallImproved) / 100f 
                     + 1 + businessDataContainer.HugeImprovementPercent * Convert.ToInt16(isHugeImproved) / 100f);
 
-        public float LevelUpPrice => (level + 1) * businessDataContainer.BaseLevelUpPrice;
+        public float LevelUpPrice => (level + 1) * businessDataContainer.PriceToOpen;
         
     }
 }

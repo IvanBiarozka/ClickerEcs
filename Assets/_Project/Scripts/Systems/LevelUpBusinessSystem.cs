@@ -32,9 +32,16 @@ namespace ClickToEarn.Systems
                         bank.moneyView.UpdateMoneyText(bank.bankBalance);
                         revenue.level++;
                         revenue.businessView.SetLevelText(revenue.level);
-                        revenue.businessView.SetLevelUpPrice(revenue.LevelUpPrice);
+                        revenue.businessView.UpdateLevelSlider(revenue.level, revenue.businessDataContainer.MaxLevel);
                         revenue.businessView.SetRevenueText(revenue.TotalRevenuePerSecond);
-                        Debug.Log(revenue.TotalRevenuePerSecond);
+                        if(revenue.level >= revenue.businessDataContainer.MaxLevel)
+                        {
+                            revenue.businessView.lvlUpButton.interactable = false;
+                        }
+                        else
+                        {
+                            revenue.businessView.SetLevelUpPrice(revenue.LevelUpPrice);
+                        }
                     }
                 }
             }

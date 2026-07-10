@@ -7,7 +7,7 @@ namespace ClickToEarn.Data
     {
         [Header("Basic data")]
         [field:SerializeField] [Min(0f)] public float RevenuePerSecond {get; private set;}
-        [field:SerializeField] [Min(0f)] public float BaseLevelUpPrice {get; private set;}
+        [field:SerializeField] [Min(1)] public int MaxLevel {get; private set;}
 
         [Header("Prices data")]
         [field:SerializeField] [Min(0f)] public float PriceToOpen {get; private set;}

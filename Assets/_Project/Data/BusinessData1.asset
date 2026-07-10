@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: BusinessData1
   m_EditorClassIdentifier: Assembly-CSharp::ClickToEarn.Data.BusinessDataContainer
   <RevenuePerSecond>k__BackingField: 1
-  <BaseLevelUpPrice>k__BackingField: 10
-  <PriceToOpen>k__BackingField: 0
+  <MaxLevel>k__BackingField: 5
+  <PriceToOpen>k__BackingField: 10
   <SmallImprovementPrice>k__BackingField: 20
   <HugeImprovementPrice>k__BackingField: 50
   <SmallImprovementPercent>k__BackingField: 50
