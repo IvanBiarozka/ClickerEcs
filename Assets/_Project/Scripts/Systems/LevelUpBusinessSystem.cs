@@ -13,6 +13,7 @@ namespace ClickToEarn.Systems
         private readonly EcsPoolInject<BankComponent> _bankPool = default;
         private readonly EcsPoolInject<RevenueComponent> _revenuePool = default;
         private readonly EcsPoolInject<LevelUpBusinessEvent> _levelUpPool = default;
+        private readonly EcsPoolInject<SaveGameEvent> _saveGamePool = default;
 
         public void Run(IEcsSystems systems)
         {
@@ -42,6 +43,7 @@ namespace ClickToEarn.Systems
                         {
                             revenue.businessView.SetLevelUpPrice(revenue.LevelUpPrice);
                         }
+                        _saveGamePool.Value.Add(levelUpEntity);
                     }
                 }
             }

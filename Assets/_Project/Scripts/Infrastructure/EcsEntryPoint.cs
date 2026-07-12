@@ -3,6 +3,7 @@ using Leopotam.EcsLite.Di;
 using UnityEngine;
 using Voody.UniLeo.Lite;
 using ClickToEarn.Systems;
+using ClickToEarn.Services.Save;
 using Leopotam.EcsLite.Unity.Ugui;
 
 namespace ClickToEarn.Infrastructure
@@ -20,9 +21,10 @@ namespace ClickToEarn.Infrastructure
 
             _systems.ConvertScene();
 
-            AddInjections();
             AddOneFrames();
             AddSystems();
+            AddInjections();
+            InjectUgui();
 
             _systems.Init();
         }
@@ -35,9 +37,7 @@ namespace ClickToEarn.Infrastructure
         private void OnDestroy()
         {
             if(_world == null || _systems == null)
-            {
                 return;
-            }
 
             _systems?.Destroy();
             _systems = null;
@@ -47,13 +47,13 @@ namespace ClickToEarn.Infrastructure
 
         private void AddSystems()
         {
-            _systems.Add(new InitBusinessSystem())
+            _systems.Add(new LoadGameSystem())
+                .Add(new InitBusinessSystem())
                 .Add(new RevenueSystem())
                 .Add(new UnlockBusinessSystem())
                 .Add(new ImproveBusinessSystem())
                 .Add(new LevelUpBusinessSystem())
-                .InjectUgui(emitter)
-                .Inject();
+                .Add(new SaveGameSystem());
         }
 
         private void AddOneFrames()
@@ -63,7 +63,12 @@ namespace ClickToEarn.Infrastructure
 
         private void AddInjections()
         {
-            
+            _systems.Inject(new SaveService());
+        }
+
+        private void InjectUgui()
+        {
+            _systems.InjectUgui(emitter);
         }
     }
 }

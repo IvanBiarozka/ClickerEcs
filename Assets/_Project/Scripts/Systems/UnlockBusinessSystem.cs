@@ -12,6 +12,7 @@ namespace ClickToEarn.Systems
         private readonly EcsPoolInject<BankComponent> _bankPool = default;
         private readonly EcsPoolInject<RevenueComponent> _revenuePool = default;
         private readonly EcsPoolInject<UnlockBusinessEvent> _businessPool = default;
+        private readonly EcsPoolInject<SaveGameEvent> _saveGamePool = default;
 
         public void Run(IEcsSystems systems)
         {
@@ -28,10 +29,12 @@ namespace ClickToEarn.Systems
                     if(revenue.businessDataContainer.PriceToOpen <= bank.bankBalance)
                     {
                         revenue.isAvailable = true;
+                        revenue.level = 1;
                         bank.bankBalance -= revenue.businessDataContainer.PriceToOpen;
                         bank.moneyView.UpdateMoneyText(bank.bankBalance);
                         revenue.businessView.UnlockBusiness();
                         revenue.businessView.unlockButton.onClick.RemoveAllListeners();
+                        _saveGamePool.Value.Add(businessEntity);
                     }
                 }
             }

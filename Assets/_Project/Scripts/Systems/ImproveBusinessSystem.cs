@@ -15,6 +15,7 @@ namespace ClickToEarn.Systems
         private readonly EcsPoolInject<RevenueComponent> _revenuePool = default;
         private readonly EcsPoolInject<SmallImproveBusinessEvent> _smallImproveBusinessPool = default;
         private readonly EcsPoolInject<HugeImproveBusinessEvent> _hugeImproveBusinessPool = default;
+        private readonly EcsPoolInject<SaveGameEvent> _saveGamePool = default;
 
         public void Run(IEcsSystems systems)
         {
@@ -36,6 +37,7 @@ namespace ClickToEarn.Systems
                         revenue.businessView.SetRevenueText(revenue.TotalRevenuePerSecond);
                         revenue.businessView.BuySmallImprovement();
                         revenue.businessView.smallImprovementButton.onClick.RemoveAllListeners();
+                        _saveGamePool.Value.Add(smallImproveEntity);
                     }
                 }
 
@@ -54,6 +56,7 @@ namespace ClickToEarn.Systems
                         revenue.businessView.SetRevenueText(revenue.TotalRevenuePerSecond);
                         revenue.businessView.BuyHugeImprovement();
                         revenue.businessView.hugeImprovementButton.onClick.RemoveAllListeners();
+                        _saveGamePool.Value.Add(hugeImproveEntity);
                     }
                 }
             }

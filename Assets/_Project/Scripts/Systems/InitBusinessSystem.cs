@@ -30,6 +30,20 @@ namespace ClickToEarn.Systems
                 businessView.SetRevenueText(revenue.TotalRevenuePerSecond);
                 businessView.UpdateLevelSlider(revenue.level, revenue.businessDataContainer.MaxLevel);
 
+                // Reflect state that may have been restored from a save file.
+                if (revenue.isSmallImproved)
+                {
+                    businessView.BuySmallImprovement();
+                }
+                if (revenue.isHugeImproved)
+                {
+                    businessView.BuyHugeImprovement();
+                }
+                if (revenue.level >= revenue.businessDataContainer.MaxLevel)
+                {
+                    businessView.lvlUpButton.interactable = false;
+                }
+
                 businessView.unlockButton.onClick.AddListener(() =>
                 {
                     _unlocBusinessPool.Value.Add(entity);
