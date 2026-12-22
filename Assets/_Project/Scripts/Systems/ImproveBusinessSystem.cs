@@ -37,7 +37,8 @@ namespace ClickToEarn.Systems
                         revenue.businessView.SetRevenueText(revenue.TotalRevenuePerSecond);
                         revenue.businessView.BuySmallImprovement();
                         revenue.businessView.smallImprovementButton.onClick.RemoveAllListeners();
-                        _saveGamePool.Value.Add(smallImproveEntity);
+                        if (!_saveGamePool.Value.Has(smallImproveEntity))
+                            _saveGamePool.Value.Add(smallImproveEntity);
                     }
                 }
 
@@ -56,7 +57,8 @@ namespace ClickToEarn.Systems
                         revenue.businessView.SetRevenueText(revenue.TotalRevenuePerSecond);
                         revenue.businessView.BuyHugeImprovement();
                         revenue.businessView.hugeImprovementButton.onClick.RemoveAllListeners();
-                        _saveGamePool.Value.Add(hugeImproveEntity);
+                        if (!_saveGamePool.Value.Has(hugeImproveEntity))
+                            _saveGamePool.Value.Add(hugeImproveEntity);
                     }
                 }
             }

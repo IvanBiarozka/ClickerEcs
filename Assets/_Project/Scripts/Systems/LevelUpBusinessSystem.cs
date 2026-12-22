@@ -43,7 +43,8 @@ namespace ClickToEarn.Systems
                         {
                             revenue.businessView.SetLevelUpPrice(revenue.LevelUpPrice);
                         }
-                        _saveGamePool.Value.Add(levelUpEntity);
+                        if (!_saveGamePool.Value.Has(levelUpEntity))
+                            _saveGamePool.Value.Add(levelUpEntity);
                     }
                 }
             }

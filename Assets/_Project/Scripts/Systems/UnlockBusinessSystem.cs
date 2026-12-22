@@ -34,7 +34,8 @@ namespace ClickToEarn.Systems
                         bank.moneyView.UpdateMoneyText(bank.bankBalance);
                         revenue.businessView.UnlockBusiness();
                         revenue.businessView.unlockButton.onClick.RemoveAllListeners();
-                        _saveGamePool.Value.Add(businessEntity);
+                        if (!_saveGamePool.Value.Has(businessEntity))
+                            _saveGamePool.Value.Add(businessEntity);
                     }
                 }
             }
