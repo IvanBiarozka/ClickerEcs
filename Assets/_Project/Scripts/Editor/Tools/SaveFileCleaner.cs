@@ -1,4 +1,3 @@
-#if UNITY_EDITOR
 using System.IO;
 using ClickToEarn.Services.Save;
 using UnityEditor;
@@ -44,4 +43,3 @@ namespace ClickToEarn.Tools
         }
     }
 }
-#endif
