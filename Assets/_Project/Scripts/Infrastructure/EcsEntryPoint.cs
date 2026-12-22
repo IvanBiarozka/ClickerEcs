@@ -1,10 +1,12 @@
+using ClickToEarn.Events;
+using ClickToEarn.Services.Save;
+using ClickToEarn.Services.Timing;
+using ClickToEarn.Systems;
 using Leopotam.EcsLite;
 using Leopotam.EcsLite.Di;
+using Leopotam.EcsLite.Unity.Ugui;
 using UnityEngine;
 using Voody.UniLeo.Lite;
-using ClickToEarn.Systems;
-using ClickToEarn.Services.Save;
-using Leopotam.EcsLite.Unity.Ugui;
 
 namespace ClickToEarn.Infrastructure
 {
@@ -22,7 +24,6 @@ namespace ClickToEarn.Infrastructure
 
             _systems.ConvertScene();
 
-            AddOneFrames();
             AddSystems();
             AddInjections();
             InjectUgui();
@@ -43,7 +44,7 @@ namespace ClickToEarn.Infrastructure
 
         private void OnDestroy()
         {
-            if(_world == null || _systems == null)
+            if (_world == null || _systems == null)
                 return;
 
             _systems?.Destroy();
@@ -53,27 +54,37 @@ namespace ClickToEarn.Infrastructure
             _world = null;
         }
 
+        /// <summary>
+        /// Order matters: init (load → initial render → input), gameplay, persistence,
+        /// view, then one-frame event cleanup. See Docs/ProjectStructure.md.
+        /// </summary>
         private void AddSystems()
         {
             _saveGameSystem = new SaveGameSystem();
 
-            _systems.Add(new LoadGameSystem())
-                .Add(new InitBusinessSystem())
+            _systems
+                // Init
+                .Add(new LoadGameSystem())
+                .Add(new InitViewsSystem())
+                .Add(new BusinessInputSystem())
+                // Gameplay
                 .Add(new RevenueSystem())
                 .Add(new UnlockBusinessSystem())
                 .Add(new ImproveBusinessSystem())
                 .Add(new LevelUpBusinessSystem())
-                .Add(_saveGameSystem);
-        }
-
-        private void AddOneFrames()
-        {
-            //_systems.OneFrame<UnlockBusinessEvent>();
+                // Persistence
+                .Add(_saveGameSystem)
+                // View
+                .Add(new BusinessViewSystem())
+                .Add(new MoneyViewSystem())
+                // One-frame cleanup
+                .Add(new DelHereSystem<BusinessChangedEvent>())
+                .Add(new DelHereSystem<BalanceChangedEvent>());
         }
 
         private void AddInjections()
         {
-            _systems.Inject(new SaveService());
+            _systems.Inject(new SaveService(), new UnityTimeService());
         }
 
         private void InjectUgui()

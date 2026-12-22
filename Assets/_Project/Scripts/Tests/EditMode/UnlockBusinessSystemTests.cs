@@ -8,11 +8,10 @@ namespace ClickToEarn.Tests.EditMode
     public class UnlockBusinessSystemTests : EcsTestBase
     {
         [Test]
-        public void Run_EnoughMoney_UnlocksAndCharges()
+        public void Run_EnoughMoney_UnlocksChargesAndRaisesEvents()
         {
             int bank = CreateBank(100f);
-            TestBusinessView view = Objects.CreateBusinessView();
-            int business = CreateBusiness(Objects.CreateBusinessData(priceToOpen: 30f), isAvailable: false, view: view);
+            int business = CreateBusiness(Objects.CreateBusinessData(priceToOpen: 30f), isAvailable: false);
             InitSystems(new UnlockBusinessSystem());
             AddEvent<UnlockBusinessEvent>(business);
 
@@ -20,8 +19,8 @@ namespace ClickToEarn.Tests.EditMode
 
             Assert.That(Get<RevenueComponent>(business).isAvailable, Is.True);
             Assert.That(Get<BankComponent>(bank).bankBalance, Is.EqualTo(70f).Within(1e-4f));
-            Assert.That(view.LockPanel.activeSelf, Is.False);
-            Assert.That(view.UnlockButton.interactable, Is.False);
+            Assert.That(Has<BusinessChangedEvent>(business), Is.True);
+            Assert.That(Has<BalanceChangedEvent>(bank), Is.True);
             Assert.That(Has<SaveGameEvent>(business), Is.True);
             Assert.That(Has<UnlockBusinessEvent>(business), Is.False);
         }
@@ -38,6 +37,7 @@ namespace ClickToEarn.Tests.EditMode
 
             Assert.That(Get<RevenueComponent>(business).isAvailable, Is.False);
             Assert.That(Get<BankComponent>(bank).bankBalance, Is.EqualTo(10f));
+            Assert.That(Has<BusinessChangedEvent>(business), Is.False);
             Assert.That(Has<SaveGameEvent>(business), Is.False);
             Assert.That(Has<UnlockBusinessEvent>(business), Is.False);
         }

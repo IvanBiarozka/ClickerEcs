@@ -1,4 +1,3 @@
-using ClickToEarn.Views;
 using UnityEngine;
 
 namespace ClickToEarn.Components
@@ -7,6 +6,5 @@ namespace ClickToEarn.Components
     public struct BankComponent
     {
         [Min(0f)] public float bankBalance;
-        public MoneyView moneyView;
     }
 }

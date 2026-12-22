@@ -8,11 +8,10 @@ namespace ClickToEarn.Tests.EditMode
     public class LevelUpBusinessSystemTests : EcsTestBase
     {
         [Test]
-        public void Run_EnoughMoney_LevelIncreasedAndCharged()
+        public void Run_EnoughMoney_LevelIncreasedChargedAndEventsRaised()
         {
             int bank = CreateBank(100f);
-            TestBusinessView view = Objects.CreateBusinessView();
-            int business = CreateBusiness(Objects.CreateBusinessData(priceToOpen: 10f), level: 1, view: view);
+            int business = CreateBusiness(Objects.CreateBusinessData(priceToOpen: 10f), level: 1);
             InitSystems(new LevelUpBusinessSystem());
             AddEvent<LevelUpBusinessEvent>(business);
 
@@ -20,7 +19,8 @@ namespace ClickToEarn.Tests.EditMode
 
             Assert.That(Get<RevenueComponent>(business).level, Is.EqualTo(2));
             Assert.That(Get<BankComponent>(bank).bankBalance, Is.EqualTo(80f).Within(1e-4f));
-            Assert.That(view.LevelText.text, Is.EqualTo("Level: 2"));
+            Assert.That(Has<BusinessChangedEvent>(business), Is.True);
+            Assert.That(Has<BalanceChangedEvent>(bank), Is.True);
             Assert.That(Has<SaveGameEvent>(business), Is.True);
             Assert.That(Has<LevelUpBusinessEvent>(business), Is.False);
         }
@@ -55,18 +55,17 @@ namespace ClickToEarn.Tests.EditMode
         }
 
         [Test]
-        public void Run_ReachesMaxLevel_DisablesLevelUpButton()
+        public void Run_AtMaxLevel_LevelUnchangedAndNotCharged()
         {
-            CreateBank(1000f);
-            TestBusinessView view = Objects.CreateBusinessView();
-            int business = CreateBusiness(Objects.CreateBusinessData(maxLevel: 3, priceToOpen: 10f), level: 2, view: view);
+            int bank = CreateBank(1000f);
+            int business = CreateBusiness(Objects.CreateBusinessData(maxLevel: 3, priceToOpen: 10f), level: 3);
             InitSystems(new LevelUpBusinessSystem());
             AddEvent<LevelUpBusinessEvent>(business);
 
             Systems.Run();
 
             Assert.That(Get<RevenueComponent>(business).level, Is.EqualTo(3));
-            Assert.That(view.LvlUpButton.interactable, Is.False);
+            Assert.That(Get<BankComponent>(bank).bankBalance, Is.EqualTo(1000f));
         }
     }
 }

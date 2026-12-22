@@ -1,5 +1,6 @@
 using ClickToEarn.Components;
 using ClickToEarn.Events;
+using ClickToEarn.Extensions;
 using Leopotam.EcsLite;
 using Leopotam.EcsLite.Di;
 
@@ -13,6 +14,8 @@ namespace ClickToEarn.Systems
         private readonly EcsPoolInject<RevenueComponent> _revenuePool = default;
         private readonly EcsPoolInject<UnlockBusinessEvent> _businessPool = default;
         private readonly EcsPoolInject<SaveGameEvent> _saveGamePool = default;
+        private readonly EcsPoolInject<BusinessChangedEvent> _businessChangedPool = default;
+        private readonly EcsPoolInject<BalanceChangedEvent> _balanceChangedPool = default;
 
         public void Run(IEcsSystems systems)
         {
@@ -22,25 +25,23 @@ namespace ClickToEarn.Systems
                 foreach (int businessEntity in _businessFilter.Value)
                 {
                     ref RevenueComponent revenue = ref _revenuePool.Value.Get(businessEntity);
-                    
-                    if(revenue.isAvailable)
+
+                    if (revenue.isAvailable)
                         continue;
 
-                    if(revenue.businessDataContainer.PriceToOpen <= bank.bankBalance)
+                    if (revenue.businessDataContainer.PriceToOpen <= bank.bankBalance)
                     {
                         revenue.isAvailable = true;
                         revenue.level = 1;
                         bank.bankBalance -= revenue.businessDataContainer.PriceToOpen;
-                        bank.moneyView.UpdateMoneyText(bank.bankBalance);
-                        revenue.businessView.UnlockBusiness();
-                        revenue.businessView.unlockButton.onClick.RemoveAllListeners();
-                        if (!_saveGamePool.Value.Has(businessEntity))
-                            _saveGamePool.Value.Add(businessEntity);
+                        _balanceChangedPool.Value.Raise(bankEntity);
+                        _businessChangedPool.Value.Raise(businessEntity);
+                        _saveGamePool.Value.Raise(businessEntity);
                     }
                 }
             }
 
-            foreach(int businessEntity in _businessFilter.Value)
+            foreach (int businessEntity in _businessFilter.Value)
             {
                 _businessPool.Value.Del(businessEntity);
             }

@@ -226,6 +226,7 @@ GameObject:
   - component: {fileID: 397772601}
   - component: {fileID: 397772603}
   - component: {fileID: 397772602}
+  - component: {fileID: 397772604}
   m_Layer: 5
   m_Name: Money
   m_TagString: Untagged
@@ -399,7 +400,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ClickToEarn.ComponentProviders.BankComponentProvider
   value:
     bankBalance: 0
-    moneyView: {fileID: 397772600}
 --- !u!114 &397772603
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -414,6 +414,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Leopotam.EcsLite::Voody.UniLeo.Lite.ConvertToEntity
   convertMode: 0
   customWorld: 
+--- !u!114 &397772604
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 397772596}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f4612e3a1f63442ca8234ec3ecf5d75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ClickToEarn.Runtime::ClickToEarn.ComponentProviders.MoneyViewComponentProvider
+  value:
+    view: {fileID: 397772600}
 --- !u!1 &841426247
 GameObject:
   m_ObjectHideFlags: 0

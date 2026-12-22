@@ -2,7 +2,8 @@
     "name": "ClickToEarn.Editor",
     "rootNamespace": "ClickToEarn",
     "references": [
-        "ClickToEarn.Runtime"
+        "ClickToEarn.Runtime",
+        "Leopotam.EcsLite"
     ],
     "includePlatforms": [
         "Editor"

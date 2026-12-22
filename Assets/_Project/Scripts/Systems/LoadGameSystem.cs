@@ -9,7 +9,7 @@ using UnityEngine;
 namespace ClickToEarn.Systems
 {
     /// <summary>
-    /// Runs once at startup, before <see cref="InitBusinessSystem"/>. Reads the
+    /// Runs once at startup, before <see cref="InitViewsSystem"/>. Reads the
     /// save file and restores the outstanding RevenueComponent fields, the bank
     /// balance, and the last-save timestamp. If no save exists, does nothing
     /// (fresh game).
@@ -46,10 +46,6 @@ namespace ClickToEarn.Systems
             {
                 ref BankComponent bank = ref _bankPool.Value.Get(bankEntity);
                 bank.bankBalance = save.bankBalance;
-                if (bank.moneyView != null)
-                {
-                    bank.moneyView.UpdateMoneyText(bank.bankBalance);
-                }
 
                 ref LastSaveTimeComponent last = ref _lastSaveTimePool.Value.Add(bankEntity);
                 last.ticks = TryParseTicks(save.lastSaveTimeUtc);

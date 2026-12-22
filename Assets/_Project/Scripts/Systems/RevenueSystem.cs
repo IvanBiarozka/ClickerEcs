@@ -1,60 +1,47 @@
 using ClickToEarn.Components;
+using ClickToEarn.Events;
+using ClickToEarn.Extensions;
+using ClickToEarn.Services.Timing;
 using Leopotam.EcsLite;
 using Leopotam.EcsLite.Di;
-using UnityEngine;
 
 namespace ClickToEarn.Systems
 {
-    public class RevenueSystem : IEcsInitSystem, IEcsRunSystem
+    /// <summary>
+    /// Credits the bank with the income of all unlocked businesses for this frame
+    /// and raises <see cref="BalanceChangedEvent"/> when anything was earned.
+    /// </summary>
+    public class RevenueSystem : IEcsRunSystem
     {
-        /// <summary>
-        /// Manual injection
-        /// </summary>
-        //private readonly EcsWorld _world = null;
-        //private EcsFilter _filter = null;
-        //private EcsPool<RevenueComponent> _revenuePool = null;
-
-        /// <summary>
-        /// Auto-injection with UniLeo
-        /// </summary>
         private readonly EcsFilterInject<Inc<RevenueComponent>> _revenueFilter = default;
         private readonly EcsFilterInject<Inc<BankComponent>> _bankFilter = default;
         private readonly EcsPoolInject<RevenueComponent> _revenuePool = default;
         private readonly EcsPoolInject<BankComponent> _bankPool = default;
-        
-        public void Init(IEcsSystems systems)
-        {
-            foreach (int revenueEntity in _revenueFilter.Value)
-            {
-                ref RevenueComponent revenueComponent = ref _revenuePool.Value.Get(revenueEntity);
-                if (revenueComponent.isAvailable)
-                {
-                    revenueComponent.businessView.UnlockBusiness();
-                }
-            }
-        }
+        private readonly EcsPoolInject<BalanceChangedEvent> _balanceChangedPool = default;
+        private readonly EcsCustomInject<ITimeService> _time = default;
 
         public void Run(IEcsSystems systems)
         {
+            float revenuePerSecond = 0f;
+            foreach (int entity in _revenueFilter.Value)
+            {
+                ref RevenueComponent revenue = ref _revenuePool.Value.Get(entity);
+                if (revenue.isAvailable)
+                {
+                    revenuePerSecond += revenue.TotalRevenuePerSecond;
+                }
+            }
+
+            if (revenuePerSecond <= 0f)
+                return;
+
+            float income = revenuePerSecond * _time.Value.DeltaTime;
             foreach (int bankEntity in _bankFilter.Value)
             {
-                ref BankComponent bankComponent = ref _bankPool.Value.Get(bankEntity);
-                float revenuePerSecond = 0f;
-                foreach (int entity in _revenueFilter.Value)
-                {
-                    ref RevenueComponent revenueComponent = ref _revenuePool.Value.Get(entity);
-                    if (revenueComponent.isAvailable)
-                    {
-                        revenuePerSecond += revenueComponent.TotalRevenuePerSecond;
-                    }
-                }
-
-                if (revenuePerSecond > 0f)
-                {
-                    bankComponent.bankBalance += revenuePerSecond * Time.deltaTime;
-                    bankComponent.moneyView.UpdateMoneyText(bankComponent.bankBalance);
-                }
-            }   
+                ref BankComponent bank = ref _bankPool.Value.Get(bankEntity);
+                bank.bankBalance += income;
+                _balanceChangedPool.Value.Raise(bankEntity);
+            }
         }
     }
 }

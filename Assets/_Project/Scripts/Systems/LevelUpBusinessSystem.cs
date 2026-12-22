@@ -1,8 +1,8 @@
 using ClickToEarn.Components;
 using ClickToEarn.Events;
+using ClickToEarn.Extensions;
 using Leopotam.EcsLite;
 using Leopotam.EcsLite.Di;
-using UnityEngine;
 
 namespace ClickToEarn.Systems
 {
@@ -14,6 +14,8 @@ namespace ClickToEarn.Systems
         private readonly EcsPoolInject<RevenueComponent> _revenuePool = default;
         private readonly EcsPoolInject<LevelUpBusinessEvent> _levelUpPool = default;
         private readonly EcsPoolInject<SaveGameEvent> _saveGamePool = default;
+        private readonly EcsPoolInject<BusinessChangedEvent> _businessChangedPool = default;
+        private readonly EcsPoolInject<BalanceChangedEvent> _balanceChangedPool = default;
 
         public void Run(IEcsSystems systems)
         {
@@ -23,33 +25,22 @@ namespace ClickToEarn.Systems
                 foreach (int levelUpEntity in _levelUpFilter.Value)
                 {
                     ref RevenueComponent revenue = ref _revenuePool.Value.Get(levelUpEntity);
-                    
-                    if(!revenue.isAvailable)
+
+                    if (!revenue.isAvailable || revenue.IsMaxLevel)
                         continue;
 
-                    if(revenue.LevelUpPrice <= bank.bankBalance)
+                    if (revenue.LevelUpPrice <= bank.bankBalance)
                     {
                         bank.bankBalance -= revenue.LevelUpPrice;
-                        bank.moneyView.UpdateMoneyText(bank.bankBalance);
                         revenue.level++;
-                        revenue.businessView.SetLevelText(revenue.level);
-                        revenue.businessView.UpdateLevelSlider(revenue.level, revenue.businessDataContainer.MaxLevel);
-                        revenue.businessView.SetRevenueText(revenue.TotalRevenuePerSecond);
-                        if(revenue.level >= revenue.businessDataContainer.MaxLevel)
-                        {
-                            revenue.businessView.lvlUpButton.interactable = false;
-                        }
-                        else
-                        {
-                            revenue.businessView.SetLevelUpPrice(revenue.LevelUpPrice);
-                        }
-                        if (!_saveGamePool.Value.Has(levelUpEntity))
-                            _saveGamePool.Value.Add(levelUpEntity);
+                        _balanceChangedPool.Value.Raise(bankEntity);
+                        _businessChangedPool.Value.Raise(levelUpEntity);
+                        _saveGamePool.Value.Raise(levelUpEntity);
                     }
                 }
             }
 
-            foreach(int levelUpEntity in _levelUpFilter.Value)
+            foreach (int levelUpEntity in _levelUpFilter.Value)
             {
                 _levelUpPool.Value.Del(levelUpEntity);
             }

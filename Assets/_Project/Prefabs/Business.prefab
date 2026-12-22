@@ -1382,6 +1382,7 @@ GameObject:
   - component: {fileID: 3327068932931852089}
   - component: {fileID: 5217328628763545320}
   - component: {fileID: 4467032548050351018}
+  - component: {fileID: 6539421371490599282}
   m_Layer: 5
   m_Name: Business
   m_TagString: Untagged
@@ -1453,7 +1454,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RevenueComponentProvider
   value:
     businessDataContainer: {fileID: 0}
-    businessView: {fileID: 4467032548050351018}
     level: 1
     isAvailable: 0
     isSmallImproved: 0
@@ -1482,6 +1482,20 @@ MonoBehaviour:
   unlockText: {fileID: 8094690236195581819}
   lvlUpText: {fileID: 6196807651015522053}
   lvlSlider: {fileID: 8439858552682438746}
+--- !u!114 &6539421371490599282
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4091298486796205315}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4fc0a124782d4402385b003e94a9ecdb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ClickToEarn.Runtime::ClickToEarn.ComponentProviders.BusinessViewComponentProvider
+  value:
+    view: {fileID: 4467032548050351018}
 --- !u!1 &4896489273996681156
 GameObject:
   m_ObjectHideFlags: 0

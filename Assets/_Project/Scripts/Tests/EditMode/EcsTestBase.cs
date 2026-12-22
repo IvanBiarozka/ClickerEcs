@@ -3,6 +3,7 @@ using System.IO;
 using ClickToEarn.Components;
 using ClickToEarn.Data;
 using ClickToEarn.Services.Save;
+using ClickToEarn.Views;
 using Leopotam.EcsLite;
 using Leopotam.EcsLite.Di;
 using NUnit.Framework;
@@ -10,14 +11,16 @@ using NUnit.Framework;
 namespace ClickToEarn.Tests.EditMode
 {
     /// <summary>
-    /// Fresh world, temp save directory and test objects per test. Create entities
-    /// first, then call <see cref="InitSystems"/> (init systems read entities in Init).
+    /// Fresh world, temp save directory, fake time and test objects per test. Create
+    /// entities first, then call <see cref="InitSystems"/> (init systems read entities in Init).
+    /// Gameplay tests need no views; attach them only when testing view/input systems.
     /// </summary>
     public abstract class EcsTestBase
     {
         protected EcsWorld World;
         protected EcsSystems Systems;
         protected SaveService SaveService;
+        protected FakeTimeService TimeService;
         protected TestObjects Objects;
         protected string SaveDirectory;
 
@@ -26,6 +29,7 @@ namespace ClickToEarn.Tests.EditMode
         {
             World = new EcsWorld();
             Objects = new TestObjects();
+            TimeService = new FakeTimeService();
             SaveDirectory = Path.Combine(Path.GetTempPath(), "ClickToEarnTests_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(SaveDirectory);
             SaveService = new SaveService(SaveDirectory);
@@ -52,28 +56,38 @@ namespace ClickToEarn.Tests.EditMode
                 Systems.Add(system);
             }
 
-            Systems.Inject(SaveService).Init();
+            Systems.Inject(SaveService, TimeService).Init();
         }
 
         protected int CreateBank(float balance)
         {
             int entity = World.NewEntity();
-            ref BankComponent bank = ref World.GetPool<BankComponent>().Add(entity);
-            bank.bankBalance = balance;
-            bank.moneyView = Objects.CreateMoneyView();
+            World.GetPool<BankComponent>().Add(entity).bankBalance = balance;
             return entity;
         }
 
-        protected int CreateBusiness(BusinessDataContainer data, bool isAvailable = true, int level = 1,
-            TestBusinessView view = null)
+        protected int CreateBusiness(BusinessDataContainer data, bool isAvailable = true, int level = 1)
         {
             int entity = World.NewEntity();
             ref RevenueComponent revenue = ref World.GetPool<RevenueComponent>().Add(entity);
             revenue.businessDataContainer = data;
-            revenue.businessView = (view ?? Objects.CreateBusinessView()).View;
             revenue.isAvailable = isAvailable;
             revenue.level = level;
             return entity;
+        }
+
+        protected TestBusinessView AttachBusinessView(int businessEntity)
+        {
+            TestBusinessView view = Objects.CreateBusinessView();
+            World.GetPool<BusinessViewComponent>().Add(businessEntity).view = view.View;
+            return view;
+        }
+
+        protected MoneyView AttachMoneyView(int bankEntity)
+        {
+            MoneyView view = Objects.CreateMoneyView();
+            World.GetPool<MoneyViewComponent>().Add(bankEntity).view = view;
+            return view;
         }
 
         protected ref T Get<T>(int entity) where T : struct => ref World.GetPool<T>().Get(entity);

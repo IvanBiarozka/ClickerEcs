@@ -48,7 +48,8 @@ namespace ClickToEarn.Tests.PlayMode
 #else
             Assert.Ignore("Main scene smoke tests run in the Editor only.");
 #endif
-            // Let EcsEntryPoint.Start build and init the world.
+            // Let EcsEntryPoint.Start build the world and the first Run render the views.
+            yield return null;
             yield return null;
         }
 
