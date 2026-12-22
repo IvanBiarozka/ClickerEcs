@@ -114,7 +114,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4091298486796205315, guid: f8d6ba2996b51426bbd7469b963bafdb, type: 3}
       propertyPath: m_Name
-      value: Bussiness (1)
+      value: Business (1)
       objectReference: {fileID: 0}
     - target: {fileID: 4302374925828915356, guid: f8d6ba2996b51426bbd7469b963bafdb, type: 3}
       propertyPath: m_AnchorMax.x
@@ -224,7 +224,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 4091298486796205315, guid: f8d6ba2996b51426bbd7469b963bafdb, type: 3}
       propertyPath: m_Name
-      value: Bussiness
+      value: Business
       objectReference: {fileID: 0}
     - target: {fileID: 4302374925828915356, guid: f8d6ba2996b51426bbd7469b963bafdb, type: 3}
       propertyPath: m_AnchorMax.x

@@ -1383,7 +1383,7 @@ GameObject:
   - component: {fileID: 5217328628763545320}
   - component: {fileID: 4467032548050351018}
   m_Layer: 5
-  m_Name: Bussiness
+  m_Name: Business
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
