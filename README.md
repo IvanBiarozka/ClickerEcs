@@ -9,7 +9,7 @@ Idle tycoon game in the spirit of AdVenture Capitalist, built on **Unity 6** wit
 - Buy businesses, level them up, purchase revenue improvements; income accrues every frame.
 - Data-driven balance: each business is a `BusinessDataContainer` ScriptableObject.
 - Persistent progress: JSON save keyed by stable business IDs, written on every purchase, on app pause and on exit.
-- 50+ automated tests (EditMode: all systems, formulas, save service; PlayMode: smoke test of the real scene).
+- 60 automated tests (EditMode: all systems, formulas, save service, config validation; PlayMode: smoke test of the real scene).
 
 ## Tech stack
 
@@ -23,20 +23,20 @@ Idle tycoon game in the spirit of AdVenture Capitalist, built on **Unity 6** wit
 ## Architecture
 
 ```
-Button click ──► event component on the business entity
-                     │
-   ┌─────────────────▼───────────────────────────────────────────┐
-   │ RevenueSystem → UnlockBusinessSystem → ImproveBusinessSystem │
-   │ → LevelUpBusinessSystem → SaveGameSystem                     │
-   └──────────────────────────────────────────────────────────────┘
-                     │ SaveGameEvent
-                     ▼
-                SaveService (JSON, persistentDataPath)
+Button click ─► BusinessInputSystem ─► request event on the business entity
+                                              │
+  Gameplay     RevenueSystem → UnlockBusinessSystem → ImproveBusinessSystem → LevelUpBusinessSystem
+               (data only; raise BusinessChangedEvent / BalanceChangedEvent / SaveGameEvent)
+                                              │
+  Persistence  SaveGameSystem ─► SaveService (JSON, persistentDataPath)
+  View         BusinessViewSystem, MoneyViewSystem (re-render on *ChangedEvent)
+  Cleanup      DelHereSystem<BusinessChangedEvent>, DelHereSystem<BalanceChangedEvent>
 ```
 
-- **Entities:** one bank (`BankComponent`) and N businesses (`RevenueComponent`), converted from the scene.
+- **Entities:** one bank (`BankComponent`) and N businesses (`RevenueComponent`), converted from the scene. UI links live in separate `BusinessViewComponent` / `MoneyViewComponent`, so gameplay systems never touch views and are tested without UI.
 - **Events:** one-frame tag components (`UnlockBusinessEvent`, `LevelUpBusinessEvent`, …) raised on the business entity and removed by the system that handles them.
-- **Startup:** `LoadGameSystem` restores state before `InitBusinessSystem` draws the UI.
+- **Startup:** `LoadGameSystem` restores state, then `InitViewsSystem` marks everything changed for the first render.
+- **Time** comes from an injected `ITimeService`, so income is tested with a fixed step.
 - **Economy formulas** live in `EconomyFormulas` (pure, unit-tested).
 
 More detail: [Docs/ProjectStructure.md](Docs/ProjectStructure.md).

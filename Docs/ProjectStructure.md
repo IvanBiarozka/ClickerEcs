@@ -15,15 +15,17 @@ ClickerEcs/
 │   │   ├── Scenes/                    # Main.unity — единственная сцена
 │   │   └── Scripts/
 │   │       ├── Infrastructure/        # EcsEntryPoint — composition root, жизненный цикл мира
-│   │       ├── Components/            # данные ECS (struct)
+│   │       ├── Components/            # данные ECS (struct) и ссылки на View (*ViewComponent)
 │   │       ├── ComponentProviders/    # MonoProvider<T> для UniLeo (компонент на GameObject → на entity)
-│   │       ├── Events/                # one-frame события-теги (struct без полей)
+│   │       ├── Events/                # запросы игрока и события изменений (struct без полей)
+│   │       ├── Extensions/            # EcsPoolExtensions.Raise
 │   │       ├── Systems/               # вся игровая логика
 │   │       ├── Data/                  # классы ScriptableObject-конфигов
 │   │       ├── Economy/               # EconomyFormulas — чистые формулы баланса
 │   │       ├── Attributes/            # атрибуты инспектора (ReadOnly)
 │   │       ├── Views/                 # MonoBehaviour-обёртки над UI
 │   │       ├── Services/Save/         # SaveService + DTO сохранения
+│   │       ├── Services/Timing/       # ITimeService, UnityTimeService
 │   │       ├── Editor/                # ClickToEarn.Editor.asmdef — editor-утилиты (SaveFileCleaner), drawers (ReadOnlyDrawer)
 │   │       ├── Tests/EditMode/        # ClickToEarn.Tests.EditMode.asmdef — юнит-тесты
 │   │       ├── Tests/PlayMode/        # ClickToEarn.Tests.PlayMode.asmdef — smoke-тест сцены Main
@@ -41,39 +43,57 @@ ClickerEcs/
 
 | Сущность | Компоненты | Откуда берётся |
 |---|---|---|
-| Банк (одна) | `BankComponent`, `LastSaveTimeComponent` (после загрузки) | GameObject с `BankComponentProvider` |
-| Бизнес (N штук) | `RevenueComponent` + временные события | GameObject с `RevenueComponentProvider` |
+| Банк (одна) | `BankComponent`, `MoneyViewComponent`, `LastSaveTimeComponent` (после загрузки) | GameObject `Money` с `BankComponentProvider` + `MoneyViewComponentProvider` |
+| Бизнес (N штук) | `RevenueComponent`, `BusinessViewComponent` + временные события | Экземпляр `Business.prefab` с `RevenueComponentProvider` + `BusinessViewComponentProvider` |
 
-События (`UnlockBusinessEvent`, `LevelUpBusinessEvent`, `SmallImproveBusinessEvent`, `HugeImproveBusinessEvent`, `SaveGameEvent`) вешаются **на сущность бизнеса** и удаляются системой, которая их обработала.
+- Данные (`RevenueComponent`, `BankComponent`) и ссылки на UI (`*ViewComponent`) — разные компоненты. Логические системы фильтруют только данные, поэтому работают и тестируются без UI.
+- **Запросы игрока** (`UnlockBusinessEvent`, `LevelUpBusinessEvent`, `SmallImproveBusinessEvent`, `HugeImproveBusinessEvent`) вешаются на сущность бизнеса и удаляются системой, которая их обработала.
+- **События изменений** (`BusinessChangedEvent`, `BalanceChangedEvent`) читают View-системы, удаляет `DelHereSystem<T>` в конце кадра.
+- `SaveGameEvent` удаляет `SaveGameSystem`.
+- Все события добавляются через `pool.Raise(entity)` (`Extensions/EcsPoolExtensions`), повторное добавление за кадр безопасно.
 
 ### Порядок систем (`EcsEntryPoint.AddSystems`)
 
 ```
 PreInit: WorldInitSystem (UniLeo, добавляется ConvertScene) — создаёт сущности из сцены
-Init:   LoadGameSystem → InitBusinessSystem → RevenueSystem.Init
-Run:    RevenueSystem → UnlockBusinessSystem → ImproveBusinessSystem → LevelUpBusinessSystem → SaveGameSystem
-Destroy: InitBusinessSystem (отписка) → SaveGameSystem (финальное сохранение)
+Init:    LoadGameSystem → InitViewsSystem → BusinessInputSystem
+Run:     RevenueSystem → UnlockBusinessSystem → ImproveBusinessSystem → LevelUpBusinessSystem   // gameplay
+         → SaveGameSystem                                                                       // persistence
+         → BusinessViewSystem → MoneyViewSystem                                                 // view
+         → DelHereSystem<BusinessChangedEvent> → DelHereSystem<BalanceChangedEvent>             // cleanup
+Destroy: BusinessInputSystem (отписка кнопок) → SaveGameSystem (финальное сохранение)
 ```
 
 Порядок важен:
-- `LoadGameSystem` должна идти раньше `InitBusinessSystem`, чтобы UI отрисовался уже по загруженным данным.
-- `SaveGameSystem` должна идти последней, чтобы поймать `SaveGameEvent` от всех систем покупок в этом же кадре.
+- `LoadGameSystem` раньше `InitViewsSystem`: первая отрисовка уже по загруженным данным.
+- `SaveGameSystem` после всех систем покупок, чтобы поймать `SaveGameEvent` этого кадра.
+- View-системы после gameplay, `DelHereSystem` — самыми последними.
 
 ### Поток одного действия (пример: Level Up)
 
 ```
-Button.onClick (лямбда из InitBusinessSystem)
-  → _levelUpPool.Add(entity)                     // событие на сущности бизнеса
-  → LevelUpBusinessSystem.Run: проверка денег, level++, обновление View, Add(SaveGameEvent), Del(LevelUpBusinessEvent)
-  → SaveGameSystem.Run: снимок всех бизнесов и банка → SaveService.Save → Del(SaveGameEvent)
+Button.onClick (подписка из BusinessInputSystem)
+  → _levelUpPool.Raise(entity)                              // запрос на сущности бизнеса
+  → LevelUpBusinessSystem: проверка денег и максимума, level++, списание,
+      Raise(BusinessChangedEvent, BalanceChangedEvent на банке, SaveGameEvent), Del(LevelUpBusinessEvent)
+  → SaveGameSystem: снимок всех бизнесов и банка → SaveService.Save → Del(SaveGameEvent)
+  → BusinessViewSystem / MoneyViewSystem: перерисовка по событиям
+  → DelHereSystem: удаление BusinessChangedEvent / BalanceChangedEvent
 ```
+
+### Сервисы
+
+| Сервис | Внедряется | Зачем |
+|---|---|---|
+| `SaveService` | `EcsCustomInject<SaveService>` | Чтение/запись `save.json` |
+| `ITimeService` (`UnityTimeService`) | `EcsCustomInject<ITimeService>` | `DeltaTime`; в тестах — `FakeTimeService` с фиксированным шагом |
 
 ## Сборки (asmdef)
 
 | Сборка | Папка | Ссылки | Платформы |
 |---|---|---|---|
 | `ClickToEarn.Runtime` | `Scripts/` | `Leopotam.EcsLite`, `Leopotam.EcsLite.Di`, `Leopotam.EcsLite.Unity.Ugui`, `Unity.TextMeshPro`, `UnityEngine.UI` | все |
-| `ClickToEarn.Editor` | `Scripts/Editor/` | `ClickToEarn.Runtime` | Editor |
+| `ClickToEarn.Editor` | `Scripts/Editor/` | `ClickToEarn.Runtime`, `Leopotam.EcsLite` (провайдеры UniLeo) | Editor |
 | `ClickToEarn.Tests.EditMode` | `Scripts/Tests/EditMode/` | Runtime + ECS + TMP/UI + TestRunner, `nunit.framework.dll` | Editor, `UNITY_INCLUDE_TESTS` |
 | `ClickToEarn.Tests.PlayMode` | `Scripts/Tests/PlayMode/` | Runtime + TMP/UI + TestRunner, `nunit.framework.dll` | все, `UNITY_INCLUDE_TESTS` |
 
@@ -82,7 +102,8 @@ UniLeo-Lite своей сборки не имеет: через `asmref` его 
 ## Тесты
 
 - Тесты лежат в `Scripts/Tests/EditMode`, базовый класс `EcsTestBase` создаёт свежий мир и временную папку сохранений на каждый тест.
-- `TestObjects` собирает `BusinessView` / `MoneyView` / `BusinessDataContainer` с заполненными сериализованными полями (через `SerializedObject`), потому что системы пока обращаются к View напрямую.
+- `TestObjects` собирает `BusinessDataContainer`, а для тестов View/ввода — `BusinessView` / `MoneyView` с заполненными полями (через `SerializedObject`). Тесты логики View не создают; View прикрепляется через `AttachBusinessView` / `AttachMoneyView`.
+- Время в тестах — `FakeTimeService` (`TimeService.DeltaTime = 0.5f`).
 - Запуск в редакторе: **Window → General → Test Runner → EditMode → Run All**.
 - Запуск из терминала (редактор с этим проектом должен быть закрыт):
   ```bash

@@ -38,15 +38,19 @@
 
 ## Этап 2. Архитектура (2–3 недели)
 
-- 🔲 **Отвязать системы от View.** Сейчас логические системы напрямую вызывают `businessView.Set...()`. Целевая схема:
-  - логические системы меняют только компоненты и вешают one-frame события (`BalanceChangedEvent`, `BusinessChangedEvent`);
-  - отдельная группа View-систем в конце кадра перерисовывает UI только по этим событиям.
-  - Ссылки на `BusinessView` / `MoneyView` хранить в отдельных компонентах (`BusinessViewRef`), а не в `RevenueComponent`.
-- 🔲 **Ввод через ECS-события ugui** (`EcsUguiClickEvent` + `EcsUguiNamed`) или через одну систему-адаптер вместо лямбд `AddListener` внутри `InitBusinessSystem`.
-- 🔲 **Обновление денег не каждый кадр:** форматировать строку только при изменении отображаемого значения (или с частотой ~10 Гц). Цель — 0 B GC Alloc в кадр (проверять Profiler).
-- 🔲 **Composition root:** VContainer (или Zenject) на уровне приложения — сервисы (`SaveService`, `ConfigService`, `TimeService`), а внутри ECS оставить `ecslite-di`.
-- 🔲 **Абстракция времени** (`ITimeService`): нужна для оффлайн-дохода и тестов.
+- ✅ **Системы отвязаны от View.**
+  - Логические системы (`Revenue`, `Unlock`, `Improve`, `LevelUp`) меняют только компоненты и вешают one-frame события `BusinessChangedEvent` / `BalanceChangedEvent`.
+  - `BusinessViewSystem` и `MoneyViewSystem` в конце кадра перерисовывают UI только по этим событиям; `InitViewsSystem` вешает их на всё при старте; `DelHereSystem<T>` удаляет события в конце кадра.
+  - Ссылки на View вынесены в `BusinessViewComponent` / `MoneyViewComponent` со своими провайдерами (префаб и сцена мигрированы).
+  - Тесты логики больше не создают кнопки и тексты.
+- ✅ **Ввод** вынесен в `BusinessInputSystem` (бывший `InitBusinessSystem`) — единственное место, где есть подписки на кнопки. 🔲 Переход на `EcsUguiClickEvent` не делали: нужен маппинг `Sender` → сущность бизнеса, выигрыш небольшой.
+- ✅ **Обновление денег:** `MoneyView` меняет текст только при изменении отображаемого значения, без аллокаций. 🔲 Подтвердить 0 B GC Alloc в кадр в Profiler.
+- ✅ **Абстракция времени** `ITimeService` (`UnityTimeService` в игре, `FakeTimeService` в тестах).
+- ✅ Защита от повторной покупки уже купленного апгрейда и от повышения уровня сверх максимума на уровне логики (раньше держалось только на неактивных кнопках).
+- 🔲 **Composition root:** VContainer (или Zenject) на уровне приложения — сервисы (`SaveService`, `ConfigService`, `ITimeService`), а внутри ECS оставить `ecslite-di`.
+- 🔲 **Разложить `Systems/` по подпапкам** (`Init/`, `Input/`, `Gameplay/`, `View/`, `Persistence/`) по целевой структуре из [ProjectStructure.md](ProjectStructure.md).
 - 🔲 **Учесть статус зависимостей:** `ecslite`, `ecslite-di`, `ecslite-unity-ugui` больше не поддерживаются, автор рекомендует EcsProto. Зафиксировать версии зависимостей (commit hash в `manifest.json`) и описать решение в README; миграция на EcsProto — опционально.
+- 🔲 Убрать устаревшие переопределения `moneyView` у экземпляров `LayoutPair` в `Main.unity` (остались от старой версии префаба; на работу не влияют).
 
 ## Этап 3. Экономика и жанровые фичи (3–4 недели)
 
