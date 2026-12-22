@@ -13,6 +13,7 @@ namespace ClickToEarn.Infrastructure
         [SerializeField] private EcsUguiEmitter emitter;
         private EcsWorld _world;
         private EcsSystems _systems;
+        private SaveGameSystem _saveGameSystem;
 
         private void Start()
         {
@@ -34,6 +35,12 @@ namespace ClickToEarn.Infrastructure
             _systems?.Run();
         }
 
+        private void OnApplicationPause(bool isPaused)
+        {
+            if (isPaused)
+                _saveGameSystem?.SaveProgress();
+        }
+
         private void OnDestroy()
         {
             if(_world == null || _systems == null)
@@ -41,19 +48,22 @@ namespace ClickToEarn.Infrastructure
 
             _systems?.Destroy();
             _systems = null;
+            _saveGameSystem = null;
             _world?.Destroy();
             _world = null;
         }
 
         private void AddSystems()
         {
+            _saveGameSystem = new SaveGameSystem();
+
             _systems.Add(new LoadGameSystem())
                 .Add(new InitBusinessSystem())
                 .Add(new RevenueSystem())
                 .Add(new UnlockBusinessSystem())
                 .Add(new ImproveBusinessSystem())
                 .Add(new LevelUpBusinessSystem())
-                .Add(new SaveGameSystem());
+                .Add(_saveGameSystem);
         }
 
         private void AddOneFrames()

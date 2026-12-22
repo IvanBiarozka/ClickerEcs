@@ -44,7 +44,11 @@ namespace ClickToEarn.Systems
             }
         }
 
-        private void SaveProgress()
+        /// <summary>
+        /// Writes the current state immediately. Called by the entry point when the
+        /// app is paused, because mobile OSes may kill it without <c>OnDestroy</c>.
+        /// </summary>
+        public void SaveProgress()
         {
             GameSaveData data = GetGameSaveData();
             _saveService.Value.Save(data);
