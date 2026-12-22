@@ -1,0 +1,115 @@
+# Code Style
+
+Правила основаны на том, как уже написан код проекта, плюс общепринятые конвенции C#/Unity. Новый код пишем по этим правилам; старый приводим к ним по мере правки (без отдельных «косметических» коммитов на весь проект).
+
+## 1. Форматирование
+
+- Отступ — 4 пробела, без табов. Кодировка UTF-8, перевод строки LF.
+- Фигурные скобки — **на новой строке** (Allman) для namespace, типов, методов и блоков.
+- Блочный namespace (`namespace ClickToEarn.Systems { ... }`), один тип верхнего уровня на файл, имя файла = имя типа.
+- Guard clause без скобок допустим **только** для однострочного `return` / `continue` / `break`:
+  ```csharp
+  if (save == null)
+      return;
+  ```
+  Во всех остальных случаях — скобки.
+- Пробел после ключевых слов: `if (`, `foreach (`, не `if(`.
+- Короткие методы View допускается писать expression-bodied (`=>`).
+- Длина строки — до ~120 символов; длинные формулы переносить по операторам.
+- Пустая строка между методами; `using` — в начале файла, сначала `System.*`, потом остальные по алфавиту, неиспользуемые удалять.
+
+## 2. Именование
+
+| Что | Стиль | Пример |
+|---|---|---|
+| Namespace | `ClickToEarn.<Папка>` | `ClickToEarn.Systems` |
+| Класс, struct, метод, свойство, событие C# | PascalCase | `SaveService`, `LevelUpPrice` |
+| Интерфейс | `I` + PascalCase | `ITimeService` |
+| Приватное поле | `_camelCase` | `_revenuePool` |
+| Поле `[SerializeField] private` | camelCase без `_` | `lockPanel`, `revenueText` |
+| Публичное поле struct-компонента | camelCase | `bankBalance`, `isAvailable` |
+| Константа | PascalCase | `FileName` |
+| Локальная переменная, параметр | camelCase | `bankEntity` |
+| bool | префикс `is/has/can` | `isSmallImproved` |
+
+Публичные свойства MonoBehaviour — **PascalCase**. Известное исключение, которое нужно исправить: `BusinessView.smallImprovementButton` и соседние кнопки.
+
+Суффиксы ECS-типов обязательны:
+
+| Тип | Суффикс | Пример |
+|---|---|---|
+| Компонент-данные | `Component` | `RevenueComponent` |
+| One-frame событие | `Event` | `LevelUpBusinessEvent` |
+| Система | `System` | `RevenueSystem` |
+| Провайдер UniLeo | `ComponentProvider` | `BankComponentProvider` |
+| View (MonoBehaviour UI) | `View` | `MoneyView` |
+| Конфиг (ScriptableObject) | `DataContainer` / `Config` | `BusinessDataContainer` |
+| DTO сохранения | `SaveData` | `GameSaveData` |
+
+Сущность в `foreach` называем по смыслу, а не `i`/`e`: `bankEntity`, `businessEntity`.
+
+## 3. Правила ECS
+
+### Компоненты
+- Только `struct`, только данные. Допускаются вычисляемые свойства без побочных эффектов, но формулы экономики лучше выносить в отдельный статический класс (см. Roadmap).
+- Компонент, который ставится через инспектор (UniLeo), помечается `[Serializable]` и имеет публичные поля.
+- Не хранить в компоненте ссылки на View в новом коде — для этого отдельный компонент-ссылка (`BusinessViewRef`).
+
+### События
+- `struct` без полей (тег) или с минимальными данными.
+- Вешаются на сущность, к которой относятся (бизнес), а не создают новую сущность без нужды.
+- **Удаляет событие система, которая его обрабатывает**, в конце своего `Run`. Если событие слушают несколько систем — удаляет последняя, и это отражается в комментарии.
+
+### Системы
+- Одна система — одна ответственность. Имя отвечает на вопрос «что делает»: `UnlockBusinessSystem`.
+- Зависимости — только через `ecslite-di`, поля `private readonly` с инициализатором `= default`:
+  ```csharp
+  private readonly EcsFilterInject<Inc<RevenueComponent>> _revenueFilter = default;
+  private readonly EcsPoolInject<BankComponent> _bankPool = default;
+  private readonly EcsCustomInject<SaveService> _saveService = default;
+  ```
+  Порядок полей: фильтры → пулы → custom/shared.
+- Компоненты читаем/пишем через `ref` (`ref RevenueComponent revenue = ref _revenuePool.Value.Get(entity);`), только чтение — `ref readonly`.
+- Внутри `Run` не аллоцировать: никаких `new` для ссылочных типов, LINQ, лямбд-замыканий, конкатенации строк каждый кадр.
+- Порядок регистрации систем в `EcsEntryPoint` — часть логики. Меняя его, обновлять [ProjectStructure.md](ProjectStructure.md).
+- Система, которой нужен `Destroy` (отписки, финальное сохранение), реализует `IEcsDestroySystem` и снимает **все** подписки, которые повесила в `Init`.
+
+### View
+- MonoBehaviour без игровой логики: принимает готовые значения и отображает их (`SetLevelText(int level)`).
+- Форматирование валюты — в одном месте (будущий `MoneyFormatter`), не дублировать `$"{x:F1}$"` по View.
+
+## 4. Unity
+
+- Сериализация: `[SerializeField] private` поле или `[field: SerializeField] public X Prop { get; private set; }`. Публичные изменяемые поля в MonoBehaviour — нет.
+- Атрибуты валидации на конфигах: `[Min]`, `[Header]`, `[Tooltip]`. Поля, которые заполняются автоматически, помечать `[ReadOnly]` (для автосвойства — `[field: ReadOnly]`) и заполнять в `OnValidate` под `#if UNITY_EDITOR`.
+- Editor-код — только в editor-сборке (папка `Editor` / asmdef с платформой Editor) или под `#if UNITY_EDITOR`.
+- Не использовать `Find*`, `GetComponent` в `Update`; ссылки — через инспектор или DI.
+- Все игровые скрипты — в `Assets/_Project`. Сторонние ассеты — вне `_Project`.
+- Переименовывая/перемещая файлы, перемещать вместе с `.meta` (или делать это в редакторе Unity).
+
+## 5. Комментарии
+
+- XML-doc (`/// <summary>`) — на публичных типах систем и сервисов: **зачем** система нужна и где стоит в порядке выполнения.
+- Внутри методов — только неочевидное (почему, а не что).
+- Закомментированный код не коммитим (пример на удаление — блок «Manual injection» в `RevenueSystem`).
+- Язык комментариев — английский (как в текущем коде); документация в `Docs/` — русский.
+
+## 6. Ошибки и логирование
+
+- Ошибки I/O ловить в сервисе, логировать `Debug.LogWarning($"[ServiceName] ...")` и возвращать безопасное значение (как `SaveService.Load` → `null`).
+- В горячих путях (`Run`) — никаких `Debug.Log`.
+- Не глушить исключения в игровой логике: в DEBUG LeoECS бросает исключения на неверное использование пулов — это помогает ловить баги.
+
+## 7. Тесты
+
+- Тестовые сборки: `ClickToEarn.Tests.EditMode` (`Scripts/Tests/EditMode`), в будущем `ClickToEarn.Tests.PlayMode`.
+- ECS-тесты наследуются от `EcsTestBase`: сначала создать сущности (`CreateBank`, `CreateBusiness`), потом `InitSystems(...)`, потом `Systems.Run()`.
+- Временные файлы — только во временной папке теста, никогда в `persistentDataPath`.
+- Имя теста: `Method_Condition_ExpectedResult` — `Run_EnoughMoney_LevelIncreased`.
+- Структура Arrange / Act / Assert, мир создаётся и уничтожается в каждом тесте (`[SetUp]`/`[TearDown]`).
+
+## 8. Git
+
+- Сообщения коммитов — на английском, в повелительном наклонении, кратко: `Fix doubled revenue multiplier`, `Add offline income system`.
+- Одна логическая правка — один коммит. Не смешивать рефакторинг и фичу.
+- Ветки: `feature/<name>`, `fix/<name>`; `master` — всегда собирающийся.
