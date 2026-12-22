@@ -67,6 +67,7 @@ namespace ClickToEarn.Systems
                 ref RevenueComponent revenue = ref _revenuePool.Value.Get(entity);
                 data.businesses[index++] = new BusinessSaveData
                 {
+                    id = revenue.businessDataContainer.Id,
                     level = revenue.level,
                     isAvailable = revenue.isAvailable,
                     isSmallImproved = revenue.isSmallImproved,

@@ -10,6 +10,8 @@ namespace ClickToEarn.Services.Save
     [Serializable]
     public class BusinessSaveData
     {
+        /// <summary><see cref="Data.BusinessDataContainer.Id"/>; empty in saves written before IDs existed.</summary>
+        public string id;
         public int level;
         public bool isAvailable;
         public bool isSmallImproved;

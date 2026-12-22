@@ -1,8 +1,10 @@
 using System;
+using System.Collections.Generic;
 using ClickToEarn.Components;
 using ClickToEarn.Services.Save;
 using Leopotam.EcsLite;
 using Leopotam.EcsLite.Di;
+using UnityEngine;
 
 namespace ClickToEarn.Systems
 {
@@ -12,8 +14,9 @@ namespace ClickToEarn.Systems
     /// balance, and the last-save timestamp. If no save exists, does nothing
     /// (fresh game).
     ///
-    /// Businesses are matched by scene index order: the iteration order of the
-    /// RevenueComponent filter is the same order the save was written in.
+    /// Businesses are matched by <see cref="Data.BusinessDataContainer.Id"/>, because
+    /// scene conversion order (FindObjectsOfType) is not guaranteed. Saves written
+    /// before IDs existed carry no IDs and fall back to filter order.
     /// </summary>
     public class LoadGameSystem : IEcsInitSystem
     {
@@ -30,19 +33,13 @@ namespace ClickToEarn.Systems
             if (save == null)
                 return;
 
-            int index = 0;
-            foreach (int entity in _revenueFilter.Value)
+            if (HasIds(save))
             {
-                if (index >= save.businesses.Length)
-                    break;
-                
-                BusinessSaveData data = save.businesses[index++];
-                ref RevenueComponent revenue = ref _revenuePool.Value.Get(entity);
-                revenue.level = Math.Max(1, data.level);
-                revenue.level = Math.Min(revenue.level, revenue.businessDataContainer.MaxLevel);
-                revenue.isAvailable = data.isAvailable;
-                revenue.isSmallImproved = data.isSmallImproved;
-                revenue.isHugeImproved = data.isHugeImproved;
+                RestoreBusinessesById(save);
+            }
+            else
+            {
+                RestoreBusinessesByOrder(save);
             }
 
             foreach (int bankEntity in _bankFilter.Value)
@@ -57,6 +54,63 @@ namespace ClickToEarn.Systems
                 ref LastSaveTimeComponent last = ref _lastSaveTimePool.Value.Add(bankEntity);
                 last.ticks = TryParseTicks(save.lastSaveTimeUtc);
             }
+        }
+
+        private void RestoreBusinessesById(GameSaveData save)
+        {
+            Dictionary<string, BusinessSaveData> byId = new Dictionary<string, BusinessSaveData>();
+            foreach (BusinessSaveData data in save.businesses)
+            {
+                if (string.IsNullOrEmpty(data.id))
+                    continue;
+
+                if (!byId.TryAdd(data.id, data))
+                {
+                    Debug.LogWarning($"[LoadGameSystem] Duplicate business id '{data.id}' in save, keeping the first entry.");
+                }
+            }
+
+            foreach (int entity in _revenueFilter.Value)
+            {
+                ref RevenueComponent revenue = ref _revenuePool.Value.Get(entity);
+                if (byId.TryGetValue(revenue.businessDataContainer.Id ?? string.Empty, out BusinessSaveData data))
+                {
+                    Apply(ref revenue, data);
+                }
+            }
+        }
+
+        private void RestoreBusinessesByOrder(GameSaveData save)
+        {
+            int index = 0;
+            foreach (int entity in _revenueFilter.Value)
+            {
+                if (index >= save.businesses.Length)
+                    break;
+
+                ref RevenueComponent revenue = ref _revenuePool.Value.Get(entity);
+                Apply(ref revenue, save.businesses[index++]);
+            }
+        }
+
+        private static void Apply(ref RevenueComponent revenue, BusinessSaveData data)
+        {
+            revenue.level = Math.Max(1, data.level);
+            revenue.level = Math.Min(revenue.level, revenue.businessDataContainer.MaxLevel);
+            revenue.isAvailable = data.isAvailable;
+            revenue.isSmallImproved = data.isSmallImproved;
+            revenue.isHugeImproved = data.isHugeImproved;
+        }
+
+        private static bool HasIds(GameSaveData save)
+        {
+            foreach (BusinessSaveData data in save.businesses)
+            {
+                if (!string.IsNullOrEmpty(data.id))
+                    return true;
+            }
+
+            return false;
         }
 
         private static long TryParseTicks(string isoUtc)

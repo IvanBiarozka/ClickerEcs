@@ -16,8 +16,11 @@ namespace ClickToEarn.Tests.EditMode
     public sealed class TestObjects
     {
         private readonly List<Object> _created = new List<Object>();
+        private int _nextBusinessId;
 
+        /// <param name="id">Save key; a unique one is generated when null.</param>
         public BusinessDataContainer CreateBusinessData(
+            string id = null,
             float revenuePerSecond = 1f,
             int maxLevel = 10,
             float priceToOpen = 10f,
@@ -30,6 +33,8 @@ namespace ClickToEarn.Tests.EditMode
             _created.Add(data);
 
             SerializedObject so = new SerializedObject(data);
+            so.FindProperty(BackingField(nameof(BusinessDataContainer.Id))).stringValue =
+                id ?? $"test_business_{_nextBusinessId++}";
             SetFloat(so, BackingField(nameof(BusinessDataContainer.RevenuePerSecond)), revenuePerSecond);
             so.FindProperty(BackingField(nameof(BusinessDataContainer.MaxLevel))).intValue = maxLevel;
             SetFloat(so, BackingField(nameof(BusinessDataContainer.PriceToOpen)), priceToOpen);

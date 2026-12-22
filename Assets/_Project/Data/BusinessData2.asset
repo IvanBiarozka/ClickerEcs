@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 76733775d06114d49965aa6ec1720d24, type: 3}
   m_Name: BusinessData2
   m_EditorClassIdentifier: Assembly-CSharp::ClickToEarn.Data.BusinessDataContainer
+  <Id>k__BackingField: ed9fe06ca03b54422908cf8fa5b0bc8e
   <RevenuePerSecond>k__BackingField: 2
   <MaxLevel>k__BackingField: 6
   <PriceToOpen>k__BackingField: 30

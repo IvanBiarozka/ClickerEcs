@@ -1,9 +1,12 @@
 using System.IO;
+using System.Text.RegularExpressions;
 using ClickToEarn.Components;
 using ClickToEarn.Events;
 using ClickToEarn.Services.Save;
 using ClickToEarn.Systems;
 using NUnit.Framework;
+using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace ClickToEarn.Tests.EditMode
 {
@@ -27,8 +30,8 @@ namespace ClickToEarn.Tests.EditMode
         public void SaveGameSystem_Run_WithEvent_WritesSnapshotAndConsumesEvent()
         {
             CreateBank(55f);
-            int first = CreateBusiness(Objects.CreateBusinessData(), isAvailable: true, level: 3);
-            CreateBusiness(Objects.CreateBusinessData(), isAvailable: false, level: 1);
+            int first = CreateBusiness(Objects.CreateBusinessData(id: "coffee"), isAvailable: true, level: 3);
+            CreateBusiness(Objects.CreateBusinessData(id: "bakery"), isAvailable: false, level: 1);
             Get<RevenueComponent>(first).isSmallImproved = true;
             InitSystems(new SaveGameSystem());
             AddEvent<SaveGameEvent>(first);
@@ -39,6 +42,8 @@ namespace ClickToEarn.Tests.EditMode
             Assert.That(save, Is.Not.Null);
             Assert.That(save.bankBalance, Is.EqualTo(55f));
             Assert.That(save.businesses.Length, Is.EqualTo(2));
+            Assert.That(save.businesses[0].id, Is.EqualTo("coffee"));
+            Assert.That(save.businesses[1].id, Is.EqualTo("bakery"));
             Assert.That(save.businesses[0].level, Is.EqualTo(3));
             Assert.That(save.businesses[0].isAvailable, Is.True);
             Assert.That(save.businesses[0].isSmallImproved, Is.True);
@@ -60,7 +65,73 @@ namespace ClickToEarn.Tests.EditMode
         }
 
         [Test]
-        public void LoadGameSystem_Init_RestoresStateInFilterOrder()
+        public void LoadGameSystem_Init_MatchesBusinessesById_RegardlessOfOrder()
+        {
+            SaveService.Save(new GameSaveData
+            {
+                bankBalance = 50f,
+                businesses = new[]
+                {
+                    new BusinessSaveData { id = "bakery", level = 2, isAvailable = true },
+                    new BusinessSaveData { id = "coffee", level = 4, isAvailable = true, isSmallImproved = true }
+                }
+            });
+            CreateBank(0f);
+            int coffee = CreateBusiness(Objects.CreateBusinessData(id: "coffee"), isAvailable: false);
+            int bakery = CreateBusiness(Objects.CreateBusinessData(id: "bakery"), isAvailable: false);
+
+            InitSystems(new LoadGameSystem());
+
+            Assert.That(Get<RevenueComponent>(coffee).level, Is.EqualTo(4));
+            Assert.That(Get<RevenueComponent>(coffee).isSmallImproved, Is.True);
+            Assert.That(Get<RevenueComponent>(bakery).level, Is.EqualTo(2));
+            Assert.That(Get<RevenueComponent>(bakery).isSmallImproved, Is.False);
+        }
+
+        [Test]
+        public void LoadGameSystem_Init_BusinessMissingFromSave_KeepsSceneValues()
+        {
+            SaveService.Save(new GameSaveData
+            {
+                businesses = new[]
+                {
+                    new BusinessSaveData { id = "coffee", level = 3, isAvailable = true },
+                    new BusinessSaveData { id = "removed_business", level = 9, isAvailable = true }
+                }
+            });
+            CreateBank(0f);
+            int coffee = CreateBusiness(Objects.CreateBusinessData(id: "coffee"), isAvailable: false);
+            int added = CreateBusiness(Objects.CreateBusinessData(id: "new_business"), isAvailable: false, level: 1);
+
+            InitSystems(new LoadGameSystem());
+
+            Assert.That(Get<RevenueComponent>(coffee).level, Is.EqualTo(3));
+            Assert.That(Get<RevenueComponent>(added).level, Is.EqualTo(1));
+            Assert.That(Get<RevenueComponent>(added).isAvailable, Is.False);
+        }
+
+        [Test]
+        public void LoadGameSystem_Init_DuplicateIdInSave_KeepsFirstAndWarns()
+        {
+            SaveService.Save(new GameSaveData
+            {
+                businesses = new[]
+                {
+                    new BusinessSaveData { id = "coffee", level = 2 },
+                    new BusinessSaveData { id = "coffee", level = 5 }
+                }
+            });
+            CreateBank(0f);
+            int coffee = CreateBusiness(Objects.CreateBusinessData(id: "coffee"));
+            LogAssert.Expect(LogType.Warning, new Regex("Duplicate business id 'coffee'"));
+
+            InitSystems(new LoadGameSystem());
+
+            Assert.That(Get<RevenueComponent>(coffee).level, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void LoadGameSystem_Init_LegacySaveWithoutIds_RestoresInFilterOrder()
         {
             SaveService.Save(new GameSaveData
             {
