@@ -1,5 +1,6 @@
 using System;
 using ClickToEarn.Data;
+using ClickToEarn.Economy;
 using ClickToEarn.Views;
 using UnityEngine;
 
@@ -10,7 +11,7 @@ namespace ClickToEarn.Components
     {
         public BusinessDataContainer businessDataContainer;
         public BusinessView businessView;
-        [Min(1)] public int level; 
+        [Min(1)] public int level;
 
         [Header("Improve data")]
         public bool isAvailable;
@@ -18,11 +19,10 @@ namespace ClickToEarn.Components
         public bool isHugeImproved;
 
         public float TotalRevenuePerSecond =>
-            level * businessDataContainer.RevenuePerSecond 
-                * (1 + businessDataContainer.SmallImprovementPercent * Convert.ToInt16(isSmallImproved) / 100f 
-                    + businessDataContainer.HugeImprovementPercent * Convert.ToInt16(isHugeImproved) / 100f);
+            EconomyFormulas.RevenuePerSecond(businessDataContainer.RevenuePerSecond, level,
+                businessDataContainer.SmallImprovementPercent, isSmallImproved,
+                businessDataContainer.HugeImprovementPercent, isHugeImproved);
 
-        public float LevelUpPrice => (level + 1) * businessDataContainer.PriceToOpen;
-        
+        public float LevelUpPrice => EconomyFormulas.LevelUpPrice(businessDataContainer.PriceToOpen, level);
     }
 }
