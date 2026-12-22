@@ -20,7 +20,7 @@ namespace ClickToEarn.Components
         public float TotalRevenuePerSecond =>
             level * businessDataContainer.RevenuePerSecond 
                 * (1 + businessDataContainer.SmallImprovementPercent * Convert.ToInt16(isSmallImproved) / 100f 
-                    + 1 + businessDataContainer.HugeImprovementPercent * Convert.ToInt16(isHugeImproved) / 100f);
+                    + businessDataContainer.HugeImprovementPercent * Convert.ToInt16(isHugeImproved) / 100f);
 
         public float LevelUpPrice => (level + 1) * businessDataContainer.PriceToOpen;
         
