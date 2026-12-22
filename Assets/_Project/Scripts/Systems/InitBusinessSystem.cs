@@ -71,6 +71,7 @@ namespace ClickToEarn.Systems
                 revenue.businessView.unlockButton.onClick.RemoveAllListeners();
                 revenue.businessView.smallImprovementButton.onClick.RemoveAllListeners();
                 revenue.businessView.hugeImprovementButton.onClick.RemoveAllListeners();
+                revenue.businessView.lvlUpButton.onClick.RemoveAllListeners();
             }
         }
     }
