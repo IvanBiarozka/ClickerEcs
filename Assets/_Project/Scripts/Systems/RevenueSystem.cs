@@ -39,15 +39,20 @@ namespace ClickToEarn.Systems
             foreach (int bankEntity in _bankFilter.Value)
             {
                 ref BankComponent bankComponent = ref _bankPool.Value.Get(bankEntity);
+                float revenuePerSecond = 0f;
                 foreach (int entity in _revenueFilter.Value)
                 {
                     ref RevenueComponent revenueComponent = ref _revenuePool.Value.Get(entity);
                     if (revenueComponent.isAvailable)
                     {
-                        bankComponent.bankBalance += 
-                            revenueComponent.TotalRevenuePerSecond * Time.deltaTime;
-                        bankComponent.moneyView.UpdateMoneyText(bankComponent.bankBalance);
+                        revenuePerSecond += revenueComponent.TotalRevenuePerSecond;
                     }
+                }
+
+                if (revenuePerSecond > 0f)
+                {
+                    bankComponent.bankBalance += revenuePerSecond * Time.deltaTime;
+                    bankComponent.moneyView.UpdateMoneyText(bankComponent.bankBalance);
                 }
             }   
         }
