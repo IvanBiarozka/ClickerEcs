@@ -1,7 +1,7 @@
 using Leopotam.EcsLite;
 using Leopotam.EcsLite.Di;
 
-namespace ClickToEarn.Systems
+namespace ClickToEarn.Systems.Common
 {
     /// <summary>
     /// Removes one-frame event <typeparamref name="T"/> from every entity. Register it

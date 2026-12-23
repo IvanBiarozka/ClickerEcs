@@ -1,5 +1,5 @@
 using ClickToEarn.Events;
-using ClickToEarn.Systems;
+using ClickToEarn.Systems.Input;
 using NUnit.Framework;
 
 namespace ClickToEarn.Tests.EditMode

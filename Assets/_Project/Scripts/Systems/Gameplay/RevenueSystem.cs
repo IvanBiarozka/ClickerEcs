@@ -5,7 +5,7 @@ using ClickToEarn.Services.Timing;
 using Leopotam.EcsLite;
 using Leopotam.EcsLite.Di;
 
-namespace ClickToEarn.Systems
+namespace ClickToEarn.Systems.Gameplay
 {
     /// <summary>
     /// Credits the bank with the income of all unlocked businesses for this frame

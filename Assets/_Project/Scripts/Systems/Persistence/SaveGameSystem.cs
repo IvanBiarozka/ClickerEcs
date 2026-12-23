@@ -4,7 +4,7 @@ using ClickToEarn.Events;
 using Leopotam.EcsLite;
 using Leopotam.EcsLite.Di;
 
-namespace ClickToEarn.Systems
+namespace ClickToEarn.Systems.Persistence
 {
     /// <summary>
     /// Persists the game whenever at least one <see cref="SaveGameEvent"/> is raised

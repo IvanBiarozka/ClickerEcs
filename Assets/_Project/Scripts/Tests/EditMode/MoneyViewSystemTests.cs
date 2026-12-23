@@ -1,5 +1,5 @@
 using ClickToEarn.Events;
-using ClickToEarn.Systems;
+using ClickToEarn.Systems.View;
 using ClickToEarn.Views;
 using NUnit.Framework;
 using TMPro;

@@ -5,7 +5,7 @@ using ClickToEarn.Views;
 using Leopotam.EcsLite;
 using Leopotam.EcsLite.Di;
 
-namespace ClickToEarn.Systems
+namespace ClickToEarn.Systems.Input
 {
     /// <summary>
     /// Turns business button clicks into request events on the business entity.

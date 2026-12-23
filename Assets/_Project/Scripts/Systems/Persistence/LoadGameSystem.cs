@@ -6,10 +6,10 @@ using Leopotam.EcsLite;
 using Leopotam.EcsLite.Di;
 using UnityEngine;
 
-namespace ClickToEarn.Systems
+namespace ClickToEarn.Systems.Persistence
 {
     /// <summary>
-    /// Runs once at startup, before <see cref="InitViewsSystem"/>. Reads the
+    /// Runs once at startup, before <see cref="Systems.View.InitViewsSystem"/>. Reads the
     /// save file and restores the outstanding RevenueComponent fields, the bank
     /// balance, and the last-save timestamp. If no save exists, does nothing
     /// (fresh game).

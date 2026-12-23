@@ -6,7 +6,7 @@ namespace ClickToEarn.Views
 {
     /// <summary>
     /// Passive UI of one business. Every setter is idempotent, so
-    /// <see cref="Systems.BusinessViewSystem"/> can re-render the whole state on any change.
+    /// <see cref="Systems.View.BusinessViewSystem"/> can re-render the whole state on any change.
     /// </summary>
     public class BusinessView : MonoBehaviour
     {

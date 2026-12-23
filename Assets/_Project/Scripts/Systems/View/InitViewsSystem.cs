@@ -4,10 +4,10 @@ using ClickToEarn.Extensions;
 using Leopotam.EcsLite;
 using Leopotam.EcsLite.Di;
 
-namespace ClickToEarn.Systems
+namespace ClickToEarn.Systems.View
 {
     /// <summary>
-    /// Runs once after <see cref="LoadGameSystem"/>: marks every business and the bank
+    /// Runs once after <see cref="Systems.Persistence.LoadGameSystem"/>: marks every business and the bank
     /// as changed, so the view systems draw the initial (possibly restored) state.
     /// </summary>
     public class InitViewsSystem : IEcsInitSystem

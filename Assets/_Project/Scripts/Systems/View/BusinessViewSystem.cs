@@ -5,7 +5,7 @@ using ClickToEarn.Views;
 using Leopotam.EcsLite;
 using Leopotam.EcsLite.Di;
 
-namespace ClickToEarn.Systems
+namespace ClickToEarn.Systems.View
 {
     /// <summary>
     /// Re-renders a business view when its entity has <see cref="BusinessChangedEvent"/>.

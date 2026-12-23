@@ -1,7 +1,11 @@
 using ClickToEarn.Events;
 using ClickToEarn.Services.Save;
 using ClickToEarn.Services.Timing;
-using ClickToEarn.Systems;
+using ClickToEarn.Systems.Common;
+using ClickToEarn.Systems.Gameplay;
+using ClickToEarn.Systems.Input;
+using ClickToEarn.Systems.Persistence;
+using ClickToEarn.Systems.View;
 using Leopotam.EcsLite;
 using Leopotam.EcsLite.Di;
 using Leopotam.EcsLite.Unity.Ugui;

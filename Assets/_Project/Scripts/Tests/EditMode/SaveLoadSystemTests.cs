@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 using ClickToEarn.Components;
 using ClickToEarn.Events;
 using ClickToEarn.Services.Save;
-using ClickToEarn.Systems;
+using ClickToEarn.Systems.Persistence;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;

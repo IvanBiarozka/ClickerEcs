@@ -4,7 +4,7 @@ using ClickToEarn.Extensions;
 using Leopotam.EcsLite;
 using Leopotam.EcsLite.Di;
 
-namespace ClickToEarn.Systems
+namespace ClickToEarn.Systems.Gameplay
 {
     public class ImproveBusinessSystem : IEcsRunSystem
     {

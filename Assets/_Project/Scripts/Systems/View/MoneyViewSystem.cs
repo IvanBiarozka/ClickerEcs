@@ -3,7 +3,7 @@ using ClickToEarn.Events;
 using Leopotam.EcsLite;
 using Leopotam.EcsLite.Di;
 
-namespace ClickToEarn.Systems
+namespace ClickToEarn.Systems.View
 {
     /// <summary>Updates the money label when the bank has <see cref="BalanceChangedEvent"/>.</summary>
     public class MoneyViewSystem : IEcsRunSystem

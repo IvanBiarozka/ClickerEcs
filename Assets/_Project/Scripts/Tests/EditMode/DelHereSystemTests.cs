@@ -1,6 +1,6 @@
 using ClickToEarn.Components;
 using ClickToEarn.Events;
-using ClickToEarn.Systems;
+using ClickToEarn.Systems.Common;
 using NUnit.Framework;
 
 namespace ClickToEarn.Tests.EditMode
