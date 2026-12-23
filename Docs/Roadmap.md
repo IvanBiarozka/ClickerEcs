@@ -44,13 +44,14 @@
   - Ссылки на View вынесены в `BusinessViewComponent` / `MoneyViewComponent` со своими провайдерами (префаб и сцена мигрированы).
   - Тесты логики больше не создают кнопки и тексты.
 - ✅ **Ввод** вынесен в `BusinessInputSystem` (бывший `InitBusinessSystem`) — единственное место, где есть подписки на кнопки. 🔲 Переход на `EcsUguiClickEvent` не делали: нужен маппинг `Sender` → сущность бизнеса, выигрыш небольшой.
-- ✅ **Обновление денег:** `MoneyView` меняет текст только при изменении отображаемого значения, без аллокаций. 🔲 Подтвердить 0 B GC Alloc в кадр в Profiler.
+- ✅ **GC-аллокации в кадре:** `MoneyView` меняет текст только при изменении отображаемого значения. `GcAllocationTests` проверяют конвейер систем (`Is.Not.AllocatingGCMemory`), `FrameAllocationMonitor` считает аллокации в Development-сборке: 0 из ~100 000 кадров. Подробности в [ProjectStructure.md](ProjectStructure.md#gc-аллокации-в-кадре).
 - ✅ **Абстракция времени** `ITimeService` (`UnityTimeService` в игре, `FakeTimeService` в тестах).
 - ✅ Защита от повторной покупки уже купленного апгрейда и от повышения уровня сверх максимума на уровне логики (раньше держалось только на неактивных кнопках).
-- 🔲 **Composition root:** VContainer (или Zenject) на уровне приложения — сервисы (`SaveService`, `ConfigService`, `ITimeService`), а внутри ECS оставить `ecslite-di`.
-- 🔲 **Разложить `Systems/` по подпапкам** (`Init/`, `Input/`, `Gameplay/`, `View/`, `Persistence/`) по целевой структуре из [ProjectStructure.md](ProjectStructure.md).
+- ✅ **Composition root на VContainer 1.19.0:** `GameLifetimeScope` регистрирует сервисы и запускает `EcsGame` как точку входа (`IStartable`/`ITickable`/`IDisposable`); внутри ECS остался `ecslite-di`. См. [Frameworks/VContainer.md](Frameworks/VContainer.md).
+- ✅ **`Systems/` разложены по подпапкам** `Input/`, `Gameplay/`, `Persistence/`, `View/`, `Common/`, namespace = папка.
 - 🔲 **Учесть статус зависимостей:** `ecslite`, `ecslite-di`, `ecslite-unity-ugui` больше не поддерживаются, автор рекомендует EcsProto. Зафиксировать версии зависимостей (commit hash в `manifest.json`) и описать решение в README; миграция на EcsProto — опционально.
-- 🔲 Убрать устаревшие переопределения `moneyView` у экземпляров `LayoutPair` в `Main.unity` (остались от старой версии префаба; на работу не влияют).
+- ✅ Из `Main.unity` убраны 9 устаревших переопределений префаба (`moneyView`, `IsAvailable`, цены и проценты); объект корня композиции переименован в `GameLifetimeScope`.
+- ✅ Скрипт сборки `Tools → Build → Development (macOS)` (`ClickToEarn.Build.BuildScript`).
 
 ## Этап 3. Экономика и жанровые фичи (3–4 недели)
 

@@ -9,4 +9,5 @@
 | [Frameworks/LeoEcsLiteDi.md](Frameworks/LeoEcsLiteDi.md) | ecslite-di — внедрение зависимостей в системы |
 | [Frameworks/LeoEcsLiteUnityUgui.md](Frameworks/LeoEcsLiteUnityUgui.md) | ecslite-unity-ugui — события uGUI как ECS-компоненты |
 | [Frameworks/UniLeoLite.md](Frameworks/UniLeoLite.md) | UniLeo-Lite — конвертация GameObject → Entity |
+| [Frameworks/VContainer.md](Frameworks/VContainer.md) | VContainer — DI-контейнер, корень композиции |
 | [Frameworks/UnityPackages.md](Frameworks/UnityPackages.md) | Пакеты Unity: uGUI, TextMeshPro, URP, Input System, Test Framework, JsonUtility |

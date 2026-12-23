@@ -69,7 +69,16 @@ public void Run_EnoughMoney_LevelIncreased()
 ```
 
 Сейчас компоненты содержат ссылки на `MoneyView`/`BusinessView`. В тестах они будут `null`, и системы упадут. Это ещё одна причина отвязать View от логики (Roadmap, этап 2).
+- **Проверка аллокаций:** `Assert.That(() => systems.Run(), Is.Not.AllocatingGCMemory())` — нужны `using UnityEngine.TestTools.Constraints;` и `using Is = UnityEngine.TestTools.Constraints.Is;`. Констрейнт считает сэмплы профайлера `GC.Alloc` на текущем потоке. `GC.GetAllocatedBytesForCurrentThread()` в Mono от Unity для этого не подходит: возвращает 0.
 - Запуск из CLI (для CI): `Unity -batchmode -runTests -testPlatform EditMode -testResults results.xml -projectPath .`
+
+## ProfilerRecorder (`Unity.Profiling`)
+
+Документация: https://docs.unity3d.com/ScriptReference/Unity.Profiling.ProfilerRecorder.html
+
+- Читает счётчики профайлера из кода, без подключённого Profiler: `ProfilerRecorder.StartNew(ProfilerCategory.Memory, "GC Allocated In Frame")`, значение прошлого кадра — `LastValue`. Не забыть `Dispose()`.
+- В проекте используется в `FrameAllocationMonitor` (только Development-сборка).
+- В редакторе счётчик включает аллокации самого редактора, поэтому надёжные цифры получаются только в сборке. Кроме того, `TMP_Text.SetText` выделяет память только в редакторе (`#if UNITY_EDITOR`).
 
 ## ScriptableObject
 

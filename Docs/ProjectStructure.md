@@ -1,7 +1,7 @@
 # Структура проекта
 
 - **Движок:** Unity 6 (`6000.5.0f1`), URP 2D, uGUI + TextMeshPro.
-- **Архитектура:** ECS на LeoECS Lite, системы получают зависимости через `ecslite-di`, сущности создаются из сцены через UniLeo-Lite.
+- **Архитектура:** VContainer — корень композиции (сервисы приложения), внутри — ECS на LeoECS Lite; системы получают зависимости через `ecslite-di`, сущности создаются из сцены через UniLeo-Lite.
 - **Корневой namespace:** `ClickToEarn`.
 
 ## Текущее дерево
@@ -14,30 +14,52 @@ ClickerEcs/
 │   │   ├── Prefabs/                   # Business.prefab, LayoutPair.prefab
 │   │   ├── Scenes/                    # Main.unity — единственная сцена
 │   │   └── Scripts/
-│   │       ├── Infrastructure/        # EcsEntryPoint — composition root, жизненный цикл мира
+│   │       ├── Infrastructure/        # GameLifetimeScope (VContainer), EcsGame, GameSystems, ApplicationEvents, FrameAllocationMonitor
 │   │       ├── Components/            # данные ECS (struct) и ссылки на View (*ViewComponent)
 │   │       ├── ComponentProviders/    # MonoProvider<T> для UniLeo (компонент на GameObject → на entity)
 │   │       ├── Events/                # запросы игрока и события изменений (struct без полей)
 │   │       ├── Extensions/            # EcsPoolExtensions.Raise
-│   │       ├── Systems/               # вся игровая логика
+│   │       ├── Systems/               # вся игровая логика, namespace = ClickToEarn.Systems.<Папка>
+│   │       │   ├── Input/             # BusinessInputSystem — кнопки → запросы
+│   │       │   ├── Gameplay/          # Revenue, Unlock, Improve, LevelUp — только данные
+│   │       │   ├── Persistence/       # LoadGameSystem, SaveGameSystem
+│   │       │   ├── View/              # InitViewsSystem, BusinessViewSystem, MoneyViewSystem
+│   │       │   └── Common/            # DelHereSystem<T>
 │   │       ├── Data/                  # классы ScriptableObject-конфигов
 │   │       ├── Economy/               # EconomyFormulas — чистые формулы баланса
 │   │       ├── Attributes/            # атрибуты инспектора (ReadOnly)
 │   │       ├── Views/                 # MonoBehaviour-обёртки над UI
 │   │       ├── Services/Save/         # SaveService + DTO сохранения
 │   │       ├── Services/Timing/       # ITimeService, UnityTimeService
-│   │       ├── Editor/                # ClickToEarn.Editor.asmdef — editor-утилиты (SaveFileCleaner), drawers (ReadOnlyDrawer)
+│   │       ├── Editor/                # ClickToEarn.Editor.asmdef — Tools (SaveFileCleaner), Drawers (ReadOnlyDrawer), Build (BuildScript)
 │   │       ├── Tests/EditMode/        # ClickToEarn.Tests.EditMode.asmdef — юнит-тесты
 │   │       ├── Tests/PlayMode/        # ClickToEarn.Tests.PlayMode.asmdef — smoke-тест сцены Main
 │   │       └── ClickToEarn.Runtime.asmdef   # покрывает всё в Scripts/, кроме Editor/ и Tests/
 │   ├── DefaultFolders/
 │   └── TextMesh Pro/                  # ресурсы TMP (не трогать)
 ├── Docs/                              # эта документация
-├── Packages/manifest.json             # зависимости, включая git-пакеты Leopotam/UniLeo
+├── Builds/                            # результаты сборок (в .gitignore)
+├── Packages/manifest.json             # зависимости, включая git-пакеты Leopotam/UniLeo/VContainer
 └── ProjectSettings/
 ```
 
 ## Архитектура
+
+### Корень композиции (VContainer)
+
+```
+GameLifetimeScope (MonoBehaviour на объекте GameLifetimeScope в Main.unity)
+  ├── SaveService            RegisterInstance
+  ├── ITimeService           Register<ITimeService, UnityTimeService>(Singleton)
+  ├── EcsUguiEmitter         RegisterComponent (поле в инспекторе)
+  ├── IApplicationEvents     ApplicationEvents на новом GameObject под scope (OnApplicationPause → event Paused)
+  ├── EcsGame                RegisterEntryPoint: IStartable / ITickable / IDisposable
+  └── FrameAllocationMonitor RegisterEntryPoint, только DEVELOPMENT_BUILD
+```
+
+- `EcsGame` — обычный C#-класс: в `Start` строит мир и системы, в `Tick` вызывает `Run`, в `Dispose` (уничтожение scope / выход) делает финальное сохранение и уничтожает мир. На `IApplicationEvents.Paused` сохраняет прогресс.
+- Сервисы из контейнера передаются в ECS через `systems.Inject(...)`; внутри мира системы получают их как `EcsCustomInject<T>`. VContainer не знает про системы, системы не знают про VContainer.
+- Список и порядок систем — `GameSystems.AddGameSystems` (общий для `EcsGame` и тестов).
 
 ### Сущности
 
@@ -52,7 +74,7 @@ ClickerEcs/
 - `SaveGameEvent` удаляет `SaveGameSystem`.
 - Все события добавляются через `pool.Raise(entity)` (`Extensions/EcsPoolExtensions`), повторное добавление за кадр безопасно.
 
-### Порядок систем (`EcsEntryPoint.AddSystems`)
+### Порядок систем (`GameSystems.AddGameSystems`)
 
 ```
 PreInit: WorldInitSystem (UniLeo, добавляется ConvertScene) — создаёт сущности из сцены
@@ -92,10 +114,10 @@ Button.onClick (подписка из BusinessInputSystem)
 
 | Сборка | Папка | Ссылки | Платформы |
 |---|---|---|---|
-| `ClickToEarn.Runtime` | `Scripts/` | `Leopotam.EcsLite`, `Leopotam.EcsLite.Di`, `Leopotam.EcsLite.Unity.Ugui`, `Unity.TextMeshPro`, `UnityEngine.UI` | все |
+| `ClickToEarn.Runtime` | `Scripts/` | `Leopotam.EcsLite`, `Leopotam.EcsLite.Di`, `Leopotam.EcsLite.Unity.Ugui`, `VContainer`, `Unity.TextMeshPro`, `UnityEngine.UI` | все |
 | `ClickToEarn.Editor` | `Scripts/Editor/` | `ClickToEarn.Runtime`, `Leopotam.EcsLite` (провайдеры UniLeo) | Editor |
 | `ClickToEarn.Tests.EditMode` | `Scripts/Tests/EditMode/` | Runtime + ECS + TMP/UI + TestRunner, `nunit.framework.dll` | Editor, `UNITY_INCLUDE_TESTS` |
-| `ClickToEarn.Tests.PlayMode` | `Scripts/Tests/PlayMode/` | Runtime + TMP/UI + TestRunner, `nunit.framework.dll` | все, `UNITY_INCLUDE_TESTS` |
+| `ClickToEarn.Tests.PlayMode` | `Scripts/Tests/PlayMode/` | Runtime + `VContainer` + TMP/UI + TestRunner, `nunit.framework.dll` | все, `UNITY_INCLUDE_TESTS` |
 
 UniLeo-Lite своей сборки не имеет: через `asmref` его код компилируется **внутрь** `Leopotam.EcsLite`, поэтому отдельная ссылка не нужна.
 
@@ -113,45 +135,36 @@ UniLeo-Lite своей сборки не имеет: через `asmref` его 
 - PlayMode: то же с `-testPlatform PlayMode`. Если редактор падает в Burst-компиляторе при входе в Play Mode (наблюдалось на 6000.5.0f1), добавить флаг `-burst-disable-compilation`; наш код Burst не использует.
 - PlayMode-тест запускает настоящую сцену: перед тестом он убирает локальный `save.json` в сторону, а после теста возвращает обратно.
 
+## GC-аллокации в кадре
+
+Цель: обычный кадр (доход идёт, ничего не покупается) не выделяет управляемую память. Покупки могут выделять (форматирование строк в `BusinessView`, JSON-сохранение).
+
+- **`GcAllocationTests` (EditMode)** — весь конвейер `GameSystems` с настоящими View, после прогрева кадр проверяется `Is.Not.AllocatingGCMemory()`. Кадры, где переписывается текст TMP, в редакторе не проверяются: `TMP_Text.SetText` выделяет память **только в редакторе** (`#if UNITY_EDITOR m_text = ...` для инспектора).
+- **`FrameAllocationMonitor` (только Development-сборка)** — читает счётчик `GC Allocated In Frame` и раз в 5 с пишет в лог `[FrameAllocationMonitor] N/M frames allocated, ...`. Кадр сразу после собственного лога пропускается.
+- Как проверить игру целиком:
+  ```bash
+  Unity -batchmode -burst-disable-compilation -projectPath . -executeMethod ClickToEarn.Build.BuildScript.BuildDevelopmentMac -logFile -
+  Builds/DevelopmentMac/ClickToEarn.app/Contents/MacOS/ClickToEarn -batchmode -nographics -logFile player.log
+  grep FrameAllocationMonitor player.log
+  ```
+  Последний прогон (декабрь 2026): **0 из ~100 000 кадров** с аллокациями. Самопроверка (без пропуска кадра после лога) показывает аллокации самого лога, то есть счётчик рабочий.
+  Сборка пишет в тот же `save.json`, что и редактор, — перед запуском сохраните его копию.
+  Сборка также может пересохранить настройки URP/ProjectSettings — эти изменения не коммитить.
+
 ### Сохранения
 
 - Файл: `Application.persistentDataPath/save.json` (`JsonUtility`).
-- Когда пишется: после каждой покупки, при `OnApplicationPause(true)` и в `Destroy` мира.
+- Когда пишется: после каждой покупки, при `OnApplicationPause(true)` (через `IApplicationEvents.Paused`) и в `EcsGame.Dispose`.
 - Бизнесы сопоставляются по `BusinessDataContainer.Id` (поле `id` в `BusinessSaveData`). Сейвы без ID (старый формат) загружаются по порядку фильтра.
 - `Id` — это **GUID ассета** из его `.meta`. `OnValidate` (только в редакторе) держит их равными: новый ассет получает ID сам, дубликат (Ctrl+D) — свой, ручная правка откатывается. В инспекторе поле только для чтения (`[ReadOnly]` + `ReadOnlyDrawer`).
 - Чем это грозит: если потерять или пересоздать `.meta` конфига, GUID и ID изменятся, и прогресс этого бизнеса потеряется. Конфиги перемещать и переименовывать только в редакторе Unity или через `git mv` вместе с `.meta`.
 
-## Целевая структура (после этапов 1–2 roadmap)
+## Правила структуры
 
-```
-Assets/_Project/
-├── Art/ Audio/ Prefabs/ Scenes/ Configs/
-└── Scripts/
-    ├── Runtime/                       # ClickToEarn.Runtime.asmdef
-    │   ├── Infrastructure/            # EcsEntryPoint, LifetimeScope (VContainer)
-    │   ├── Ecs/
-    │   │   ├── Components/
-    │   │   ├── Events/                # one-frame события
-    │   │   ├── Providers/
-    │   │   └── Systems/
-    │   │       ├── Init/              # загрузка, инициализация
-    │   │       ├── Input/             # ugui-события → ECS-события
-    │   │       ├── Gameplay/          # доход, покупки, оффлайн-доход, престиж
-    │   │       ├── View/              # перерисовка UI по событиям изменений
-    │   │       └── Persistence/       # сохранение
-    │   ├── Economy/                   # формулы, BigNumber, форматирование
-    │   ├── Configs/                   # классы ScriptableObject
-    │   ├── Services/                  # Save, Time, Config, Analytics
-    │   └── Views/
-    ├── Editor/                        # ClickToEarn.Editor.asmdef (только Editor)
-    │   └── Tools/                     # SaveFileCleaner, импорт баланса
-    └── Tests/
-        ├── EditMode/                  # ClickToEarn.Tests.EditMode.asmdef — системы и сервисы
-        └── PlayMode/                  # ClickToEarn.Tests.PlayMode.asmdef — smoke-тест сцены
-```
-
-Правила целевой структуры:
-1. Логические системы (`Gameplay/`) **не знают** про `UnityEngine.UI` и View.
-2. Только `View/`-системы и `Views/` трогают UI.
+1. Логические системы (`Systems/Gameplay/`) **не знают** про `UnityEngine.UI` и View.
+2. Только `Systems/View/`, `Systems/Input/` и `Views/` трогают UI.
 3. `Runtime` не ссылается на `Editor`; `Tests` ссылаются на `Runtime`.
-4. Каждая папка — отдельный namespace: `ClickToEarn.Ecs.Systems.Gameplay` и т. д.
+4. Каждая папка — отдельный namespace: `ClickToEarn.Systems.Gameplay` и т. д.
+5. Сервисы уровня приложения регистрируются в `GameLifetimeScope`; системы получают их только через `ecslite-di`.
+
+Возможные следующие шаги по структуре (не запланированы): разделить `Scripts/` на `Runtime/` и `Editor/` верхнего уровня, объединить ECS-папки (`Components`, `Events`, `ComponentProviders`, `Systems`) под `Ecs/`.

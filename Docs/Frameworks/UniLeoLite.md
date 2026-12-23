@@ -60,6 +60,6 @@ _systems
 
 ## Как это используется в проекте
 
-- `EcsEntryPoint.Start()` вызывает `_systems.ConvertScene()` до добавления систем.
+- `EcsGame.Start()` вызывает `_systems.ConvertScene()` до добавления систем.
 - `BankComponentProvider` — на объекте денег; `RevenueComponentProvider` — на каждом префабе бизнеса. Ссылки на `BusinessDataContainer` и `BusinessView` задаются в инспекторе.
 - **Порядок сущностей в фильтре = порядок `FindObjectsOfType`, не порядок иерархии.** Поэтому сохранения сопоставляются по `BusinessDataContainer.Id`, а не по порядку.

@@ -73,7 +73,9 @@
   Порядок полей: фильтры → пулы → custom/shared.
 - Компоненты читаем/пишем через `ref` (`ref RevenueComponent revenue = ref _revenuePool.Value.Get(entity);`), только чтение — `ref readonly`.
 - Внутри `Run` не аллоцировать: никаких `new` для ссылочных типов, LINQ, лямбд-замыканий, конкатенации строк каждый кадр.
-- Порядок регистрации систем в `EcsEntryPoint` — часть логики. Меняя его, обновлять [ProjectStructure.md](ProjectStructure.md).
+- Порядок систем в `GameSystems.AddGameSystems` — часть логики. Меняя его, обновлять [ProjectStructure.md](ProjectStructure.md).
+- Новая система кладётся в подпапку `Systems/` по роли (`Input`, `Gameplay`, `Persistence`, `View`, `Common`), namespace = папка.
+- `Run` не выделяет управляемую память в обычном кадре; это проверяют `GcAllocationTests` и `FrameAllocationMonitor` в Development-сборке. Аллокации допустимы только в кадрах покупок/сохранения.
 - Система, которой нужен `Destroy` (отписки, финальное сохранение), реализует `IEcsDestroySystem` и снимает **все** подписки, которые повесила в `Init`.
 
 ### View
@@ -90,6 +92,13 @@
 - Не использовать `Find*`, `GetComponent` в `Update`; ссылки — через инспектор или DI.
 - Все игровые скрипты — в `Assets/_Project`. Сторонние ассеты — вне `_Project`.
 - Переименовывая/перемещая файлы, перемещать вместе с `.meta` (или делать это в редакторе Unity).
+
+## 4а. VContainer
+
+- Сервисы уровня приложения регистрируются только в `GameLifetimeScope.Configure`. Интерфейс — через `Register<IFoo, Foo>`, MonoBehaviour — через `RegisterComponent*`.
+- Классы, которые создаёт контейнер, получают зависимости **через конструктор**, конструктор помечается `[Inject]` (атрибут наследует `[Preserve]`, чтобы IL2CPP не вырезал его).
+- Обычные C#-классы с жизненным циклом — точки входа (`IStartable`, `ITickable`, `IDisposable`) через `RegisterEntryPoint`, а не MonoBehaviour.
+- ECS-системы не получают ничего из контейнера напрямую: сервис передаётся в `systems.Inject(...)` в `EcsGame` и читается в системе через `EcsCustomInject<T>`.
 
 ## 5. Комментарии
 

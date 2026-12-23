@@ -76,9 +76,9 @@ class SaveGameSystem : IEcsRunSystem
 
 ## Как это используется в проекте
 
-- `EcsEntryPoint.AddInjections()` → `_systems.Inject(new SaveService())`.
-- Все системы используют `EcsFilterInject`, `EcsPoolInject` и `EcsCustomInject<SaveService>`.
-- Порядок в `Start()`: `ConvertScene → AddSystems → Inject → InjectUgui → Init` — соответствует требованию «Inject после всех Add и до Init».
+- `EcsGame.Start()` → `_systems.Inject(_saveService, _timeService)`. Сами объекты создаёт VContainer (`GameLifetimeScope`) и передаёт в конструктор `EcsGame`; см. [VContainer.md](VContainer.md).
+- Системы используют `EcsFilterInject`, `EcsPoolInject`, `EcsCustomInject<SaveService>` и `EcsCustomInject<ITimeService>` (интерфейс тоже подходит: поле получает объект совместимого типа).
+- Порядок в `EcsGame.Start()`: `ConvertScene → AddGameSystems → Inject → InjectUgui → Init` — соответствует требованию «Inject после всех Add и до Init».
 
 ## Советы
 

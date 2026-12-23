@@ -138,7 +138,7 @@ struct MyComponent : IEcsAutoReset<MyComponent>
 
 ## Как это используется в проекте
 
-- Один мир по умолчанию, одна группа `EcsSystems` в `EcsEntryPoint`.
+- Один мир по умолчанию, одна группа `EcsSystems` в `EcsGame` (точка входа VContainer).
 - Компоненты: `RevenueComponent`, `BankComponent`, `LastSaveTimeComponent`.
 - События-теги на сущностях бизнеса: `Add` по клику, `Del` в обрабатывающей системе.
 - Пулы и фильтры не создаются вручную — их внедряет `ecslite-di` (см. [LeoEcsLiteDi.md](LeoEcsLiteDi.md)).

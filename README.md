@@ -9,13 +9,14 @@ Idle tycoon game in the spirit of AdVenture Capitalist, built on **Unity 6** wit
 - Buy businesses, level them up, purchase revenue improvements; income accrues every frame.
 - Data-driven balance: each business is a `BusinessDataContainer` ScriptableObject.
 - Persistent progress: JSON save keyed by stable business IDs, written on every purchase, on app pause and on exit.
-- 60 automated tests (EditMode: all systems, formulas, save service, config validation; PlayMode: smoke test of the real scene).
+- 62 automated tests (EditMode: all systems, formulas, save service, config validation, GC allocations; PlayMode: smoke test of the real scene).
 
 ## Tech stack
 
 | | |
 |---|---|
 | Engine | Unity 6 (`6000.5.0f1`), URP 2D, uGUI + TextMeshPro |
+| DI | [VContainer](https://github.com/hadashiA/VContainer) 1.19.0 — composition root |
 | ECS | [LeoECS Lite](https://github.com/Leopotam/ecslite) + [ecslite-di](https://github.com/Leopotam/ecslite-di) + [ecslite-unity-ugui](https://github.com/Leopotam/ecslite-unity-ugui) |
 | Scene → entity conversion | [UniLeo-Lite](https://github.com/voody2506/UniLeo-Lite) |
 | Tests | Unity Test Framework (NUnit) |
@@ -23,6 +24,8 @@ Idle tycoon game in the spirit of AdVenture Capitalist, built on **Unity 6** wit
 ## Architecture
 
 ```
+GameLifetimeScope (VContainer) ─► SaveService, ITimeService, ApplicationEvents ─► EcsGame (entry point)
+
 Button click ─► BusinessInputSystem ─► request event on the business entity
                                               │
   Gameplay     RevenueSystem → UnlockBusinessSystem → ImproveBusinessSystem → LevelUpBusinessSystem
@@ -37,6 +40,8 @@ Button click ─► BusinessInputSystem ─► request event on the business ent
 - **Events:** one-frame tag components (`UnlockBusinessEvent`, `LevelUpBusinessEvent`, …) raised on the business entity and removed by the system that handles them.
 - **Startup:** `LoadGameSystem` restores state, then `InitViewsSystem` marks everything changed for the first render.
 - **Time** comes from an injected `ITimeService`, so income is tested with a fixed step.
+- **Composition root:** VContainer's `GameLifetimeScope` registers app services and starts `EcsGame` (a plain C# entry point that owns the world); systems receive services via ecslite-di.
+- **Zero GC per frame:** the system pipeline is checked with `Is.Not.AllocatingGCMemory()`, and a development build logs per-frame allocations (`FrameAllocationMonitor`): 0 allocating frames out of ~100k.
 - **Economy formulas** live in `EconomyFormulas` (pure, unit-tested).
 
 More detail: [Docs/ProjectStructure.md](Docs/ProjectStructure.md).
@@ -48,9 +53,10 @@ Assets/_Project/
 ├── Data/        business configs (ScriptableObject)
 ├── Prefabs/  Scenes/
 └── Scripts/     ClickToEarn.Runtime.asmdef
-    ├── Components/ Events/ Systems/ ComponentProviders/
+    ├── Components/ Events/ ComponentProviders/
+    ├── Systems/{Input,Gameplay,Persistence,View,Common}/
     ├── Economy/ Data/ Services/Save/ Views/ Infrastructure/
-    ├── Editor/           ClickToEarn.Editor.asmdef (Tools → Save → Clear Save File)
+    ├── Editor/           ClickToEarn.Editor.asmdef (Tools → Save → Clear Save File, Tools → Build → Development (macOS))
     └── Tests/EditMode/   Tests/PlayMode/
 ```
 

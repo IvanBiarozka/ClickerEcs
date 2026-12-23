@@ -80,6 +80,6 @@ README не описывает, как и когда события удаляю
 
 ## Как это используется в проекте
 
-- `EcsUguiEmitter` сериализован в `EcsEntryPoint`, `InjectUgui(emitter)` вызывается перед `Init()`.
+- `EcsUguiEmitter` сериализован в `GameLifetimeScope`, регистрируется в VContainer и приходит в `EcsGame`; там `InjectUgui(emitter)` вызывается перед `Init()`.
 - **Сейчас события uGUI не используются:** кнопки бизнесов подписываются лямбдами `AddListener` в `BusinessInputSystem` — единственной системе, которая знает про кнопки.
 - Roadmap, этап 2: перейти на `EcsUguiClickEvent`. Сложность — бизнесов несколько, и кнопки однотипные. Нужно сопоставить `Sender` с сущностью бизнеса (например, через `ConvertToEntity` в режиме Convert And Save / словарь `GameObject → EcsPackedEntity`). Альтернатива — оставить `AddListener`, но вынести его в отдельную input-систему.
