@@ -76,7 +76,7 @@ namespace ClickToEarn.Tests.PlayMode
         [UnityTest]
         public IEnumerator FreshGame_UnlockedBusiness_EarnsMoney()
         {
-            float before = ReadMoney();
+            double before = ReadMoney();
             Time.timeScale = 10f;
 
             yield return new WaitForSecondsRealtime(0.5f);
@@ -92,7 +92,7 @@ namespace ClickToEarn.Tests.PlayMode
             Assert.That(unlocked, Is.Not.Null, "Main scene should start with one unlocked business.");
 
             // Enough for the first level up of any business in the current balance.
-            const float targetMoney = 60f;
+            const double targetMoney = 60;
             Time.timeScale = 100f;
             float deadline = Time.realtimeSinceStartup + MaxWaitRealtimeSeconds;
             while (ReadMoney() < targetMoney && Time.realtimeSinceStartup < deadline)
@@ -102,7 +102,7 @@ namespace ClickToEarn.Tests.PlayMode
             Time.timeScale = 1f;
             Assert.That(ReadMoney(), Is.GreaterThanOrEqualTo(targetMoney), "Did not earn enough money in time.");
 
-            float before = ReadMoney();
+            double before = ReadMoney();
             unlocked.lvlUpButton.onClick.Invoke();
             yield return null;
             yield return null;
@@ -114,11 +114,20 @@ namespace ClickToEarn.Tests.PlayMode
             Assert.That(save.businesses.All(b => !string.IsNullOrEmpty(b.id)), Is.True);
         }
 
-        private static float ReadMoney()
+        /// <summary>Parses the money label, e.g. "Money: 23.4$" or "Money: 1.23K$".</summary>
+        private static double ReadMoney()
         {
             TextMeshProUGUI text = Object.FindAnyObjectByType<MoneyView>().GetComponent<TextMeshProUGUI>();
-            string value = text.text.Substring(text.text.IndexOf(':') + 1).Trim();
-            return float.Parse(value, CultureInfo.InvariantCulture);
+            string value = text.text.Substring(text.text.IndexOf(':') + 1).Trim().TrimEnd('$');
+
+            double multiplier = 1;
+            int suffix = "KMBT".IndexOf(value[value.Length - 1]);
+            if (suffix >= 0)
+            {
+                multiplier = System.Math.Pow(1000, suffix + 1);
+                value = value.Substring(0, value.Length - 1);
+            }
+            return double.Parse(value, CultureInfo.InvariantCulture) * multiplier;
         }
     }
 }

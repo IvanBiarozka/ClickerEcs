@@ -22,7 +22,7 @@ namespace ClickToEarn.Systems.Gameplay
 
         public void Run(IEcsSystems systems)
         {
-            float revenuePerSecond = 0f;
+            double revenuePerSecond = 0;
             foreach (int entity in _revenueFilter.Value)
             {
                 ref RevenueComponent revenue = ref _revenuePool.Value.Get(entity);
@@ -32,10 +32,10 @@ namespace ClickToEarn.Systems.Gameplay
                 }
             }
 
-            if (revenuePerSecond <= 0f)
+            if (revenuePerSecond <= 0)
                 return;
 
-            float income = revenuePerSecond * _time.Value.DeltaTime;
+            double income = revenuePerSecond * _time.Value.DeltaTime;
             foreach (int bankEntity in _bankFilter.Value)
             {
                 ref BankComponent bank = ref _bankPool.Value.Get(bankEntity);

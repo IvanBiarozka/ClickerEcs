@@ -21,11 +21,12 @@ namespace ClickToEarn.Tests.EditMode
         /// <param name="id">Save key; a unique one is generated when null.</param>
         public BusinessDataContainer CreateBusinessData(
             string id = null,
-            float revenuePerSecond = 1f,
+            double revenuePerSecond = 1,
             int maxLevel = 10,
-            float priceToOpen = 10f,
-            float smallImprovementPrice = 50f,
-            float hugeImprovementPrice = 100f,
+            double priceToOpen = 10,
+            double priceGrowth = 2,
+            double smallImprovementPrice = 50,
+            double hugeImprovementPrice = 100,
             float smallImprovementPercent = 50f,
             float hugeImprovementPercent = 100f)
         {
@@ -35,11 +36,12 @@ namespace ClickToEarn.Tests.EditMode
             SerializedObject so = new SerializedObject(data);
             so.FindProperty(BackingField(nameof(BusinessDataContainer.Id))).stringValue =
                 id ?? $"test_business_{_nextBusinessId++}";
-            SetFloat(so, BackingField(nameof(BusinessDataContainer.RevenuePerSecond)), revenuePerSecond);
+            SetDouble(so, BackingField(nameof(BusinessDataContainer.RevenuePerSecond)), revenuePerSecond);
             so.FindProperty(BackingField(nameof(BusinessDataContainer.MaxLevel))).intValue = maxLevel;
-            SetFloat(so, BackingField(nameof(BusinessDataContainer.PriceToOpen)), priceToOpen);
-            SetFloat(so, BackingField(nameof(BusinessDataContainer.SmallImprovementPrice)), smallImprovementPrice);
-            SetFloat(so, BackingField(nameof(BusinessDataContainer.HugeImprovementPrice)), hugeImprovementPrice);
+            SetDouble(so, BackingField(nameof(BusinessDataContainer.PriceToOpen)), priceToOpen);
+            SetDouble(so, BackingField(nameof(BusinessDataContainer.PriceGrowth)), priceGrowth);
+            SetDouble(so, BackingField(nameof(BusinessDataContainer.SmallImprovementPrice)), smallImprovementPrice);
+            SetDouble(so, BackingField(nameof(BusinessDataContainer.HugeImprovementPrice)), hugeImprovementPrice);
             SetFloat(so, BackingField(nameof(BusinessDataContainer.SmallImprovementPercent)), smallImprovementPercent);
             SetFloat(so, BackingField(nameof(BusinessDataContainer.HugeImprovementPercent)), hugeImprovementPercent);
             so.ApplyModifiedPropertiesWithoutUndo();
@@ -122,6 +124,9 @@ namespace ClickToEarn.Tests.EditMode
 
         private static void SetFloat(SerializedObject so, string path, float value) =>
             so.FindProperty(path).floatValue = value;
+
+        private static void SetDouble(SerializedObject so, string path, double value) =>
+            so.FindProperty(path).doubleValue = value;
 
         private static string BackingField(string propertyName) => $"<{propertyName}>k__BackingField";
     }

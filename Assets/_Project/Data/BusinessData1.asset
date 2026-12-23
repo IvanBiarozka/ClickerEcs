@@ -16,6 +16,7 @@ MonoBehaviour:
   <RevenuePerSecond>k__BackingField: 1
   <MaxLevel>k__BackingField: 5
   <PriceToOpen>k__BackingField: 10
+  <PriceGrowth>k__BackingField: 1.15
   <SmallImprovementPrice>k__BackingField: 20
   <HugeImprovementPrice>k__BackingField: 50
   <SmallImprovementPercent>k__BackingField: 50

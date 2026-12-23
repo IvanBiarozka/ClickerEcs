@@ -16,12 +16,13 @@ namespace ClickToEarn.Components
         public bool isSmallImproved;
         public bool isHugeImproved;
 
-        public float TotalRevenuePerSecond =>
+        public double TotalRevenuePerSecond =>
             EconomyFormulas.RevenuePerSecond(businessDataContainer.RevenuePerSecond, level,
                 businessDataContainer.SmallImprovementPercent, isSmallImproved,
                 businessDataContainer.HugeImprovementPercent, isHugeImproved);
 
-        public float LevelUpPrice => EconomyFormulas.LevelUpPrice(businessDataContainer.PriceToOpen, level);
+        public double LevelUpPrice =>
+            EconomyFormulas.LevelUpPrice(businessDataContainer.PriceToOpen, businessDataContainer.PriceGrowth, level);
 
         public bool IsMaxLevel => level >= businessDataContainer.MaxLevel;
     }

@@ -18,7 +18,7 @@ namespace ClickToEarn.Tests.EditMode
 
             Systems.Run();
 
-            Assert.That(view.GetComponent<TextMeshProUGUI>().text, Is.EqualTo("Money: 12.3"));
+            Assert.That(view.GetComponent<TextMeshProUGUI>().text, Is.EqualTo("Money: 12.3$"));
         }
 
         [Test]

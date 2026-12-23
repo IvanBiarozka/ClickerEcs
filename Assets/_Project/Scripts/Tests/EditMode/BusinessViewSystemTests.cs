@@ -35,7 +35,7 @@ namespace ClickToEarn.Tests.EditMode
             Assert.That(view.UnlockButton.interactable, Is.False);
             Assert.That(view.LevelText.text, Is.EqualTo("Level: 2"));
             Assert.That(view.LvlSlider.value, Is.EqualTo(0.5f).Within(1e-4f));
-            Assert.That(view.RevenueText.text, Does.Contain(4f.ToString("F1")));
+            Assert.That(view.RevenueText.text, Does.Contain("4.0$/s"));
             Assert.That(view.LvlUpButton.interactable, Is.True);
         }
 

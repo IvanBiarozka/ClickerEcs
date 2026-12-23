@@ -10,7 +10,7 @@ namespace ClickToEarn.Services.Save
     public class GameSaveData
     {
         public BusinessSaveData[] businesses;
-        public float bankBalance;
+        public double bankBalance;
         public string lastSaveTimeUtc;
     }
 }

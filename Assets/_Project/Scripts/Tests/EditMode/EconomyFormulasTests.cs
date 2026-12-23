@@ -10,9 +10,9 @@ namespace ClickToEarn.Tests.EditMode
         [TestCase(1, true, false, 3f)]
         [TestCase(1, false, true, 4f)]
         [TestCase(2, true, true, 10f)]
-        public void RevenuePerSecond_ScalesByLevelAndAddsBonuses(int level, bool small, bool huge, float expected)
+        public void RevenuePerSecond_ScalesByLevelAndAddsBonuses(int level, bool small, bool huge, double expected)
         {
-            float revenue = EconomyFormulas.RevenuePerSecond(
+            double revenue = EconomyFormulas.RevenuePerSecond(
                 baseRevenue: 2f, level: level,
                 smallImprovementPercent: 50f, isSmallImproved: small,
                 hugeImprovementPercent: 100f, isHugeImproved: huge);
@@ -23,16 +23,17 @@ namespace ClickToEarn.Tests.EditMode
         [Test]
         public void RevenuePerSecond_ImprovementNotBought_PercentIgnored()
         {
-            float revenue = EconomyFormulas.RevenuePerSecond(1f, 1, 999f, false, 999f, false);
+            double revenue = EconomyFormulas.RevenuePerSecond(1f, 1, 999f, false, 999f, false);
 
             Assert.That(revenue, Is.EqualTo(1f));
         }
 
-        [TestCase(1, 20f)]
-        [TestCase(4, 50f)]
-        public void LevelUpPrice_IsNextLevelTimesPriceToOpen(int level, float expected)
+        [TestCase(0, 10.0)]
+        [TestCase(1, 11.5)]
+        [TestCase(10, 40.455577357)]
+        public void LevelUpPrice_IsPriceToOpenTimesGrowthPowLevel(int level, double expected)
         {
-            Assert.That(EconomyFormulas.LevelUpPrice(10f, level), Is.EqualTo(expected).Within(1e-4f));
+            Assert.That(EconomyFormulas.LevelUpPrice(10, 1.15, level), Is.EqualTo(expected).Within(1e-6));
         }
     }
 }

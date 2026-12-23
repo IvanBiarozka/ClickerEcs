@@ -66,7 +66,7 @@ namespace ClickToEarn.Tests.EditMode
             Systems.Inject(SaveService, TimeService).Init();
         }
 
-        protected int CreateBank(float balance)
+        protected int CreateBank(double balance)
         {
             int entity = World.NewEntity();
             World.GetPool<BankComponent>().Add(entity).bankBalance = balance;
