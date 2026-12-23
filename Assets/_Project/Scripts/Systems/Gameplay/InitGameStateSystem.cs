@@ -6,7 +6,7 @@ namespace ClickToEarn.Systems.Gameplay
 {
     /// <summary>
     /// First init system: adds runtime-only components that the scene does not provide —
-    /// <see cref="PrestigeComponent"/> on the bank and <see cref="BusinessStartStateComponent"/>
+    /// <see cref="PrestigeComponent"/> and <see cref="DailyRewardComponent"/> on the bank and <see cref="BusinessStartStateComponent"/>
     /// (a copy of the scene values) on every business. Must run before loading the save.
     /// </summary>
     public class InitGameStateSystem : IEcsInitSystem
@@ -14,6 +14,7 @@ namespace ClickToEarn.Systems.Gameplay
         private readonly EcsFilterInject<Inc<BankComponent>, Exc<PrestigeComponent>> _bankFilter = default;
         private readonly EcsFilterInject<Inc<RevenueComponent>, Exc<BusinessStartStateComponent>> _revenueFilter = default;
         private readonly EcsPoolInject<PrestigeComponent> _prestigePool = default;
+        private readonly EcsPoolInject<DailyRewardComponent> _dailyRewardPool = default;
         private readonly EcsPoolInject<RevenueComponent> _revenuePool = default;
         private readonly EcsPoolInject<BusinessStartStateComponent> _startStatePool = default;
 
@@ -22,6 +23,7 @@ namespace ClickToEarn.Systems.Gameplay
             foreach (int bankEntity in _bankFilter.Value)
             {
                 _prestigePool.Value.Add(bankEntity);
+                _dailyRewardPool.Value.Add(bankEntity);
             }
 
             foreach (int entity in _revenueFilter.Value)

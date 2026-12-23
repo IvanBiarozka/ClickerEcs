@@ -26,6 +26,7 @@ namespace ClickToEarn.Systems.Persistence
         private readonly EcsPoolInject<RevenueComponent> _revenuePool = default;
         private readonly EcsPoolInject<BankComponent> _bankPool = default;
         private readonly EcsPoolInject<PrestigeComponent> _prestigePool = default;
+        private readonly EcsPoolInject<DailyRewardComponent> _dailyRewardPool = default;
         private readonly EcsPoolInject<LastSaveTimeComponent> _lastSaveTimePool = default;
         private readonly EcsFilterInject<Inc<AchievementComponent>> _achievementFilter = default;
         private readonly EcsPoolInject<AchievementComponent> _achievementPool = default;
@@ -60,6 +61,12 @@ namespace ClickToEarn.Systems.Persistence
                     ref PrestigeComponent prestige = ref _prestigePool.Value.Get(bankEntity);
                     prestige.points = save.prestigePoints;
                     prestige.resets = save.prestigeResets;
+                }
+                if (_dailyRewardPool.Value.Has(bankEntity))
+                {
+                    ref DailyRewardComponent daily = ref _dailyRewardPool.Value.Get(bankEntity);
+                    daily.lastClaimTicks = save.dailyRewardLastClaimTicks;
+                    daily.streak = save.dailyRewardStreak;
                 }
 
                 ref LastSaveTimeComponent last = ref _lastSaveTimePool.Value.Add(bankEntity);

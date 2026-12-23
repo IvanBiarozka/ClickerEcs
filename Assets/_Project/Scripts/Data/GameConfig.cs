@@ -26,6 +26,13 @@ namespace ClickToEarn.Data
         [Tooltip("Revenue bonus per prestige point, percent.")]
         [field:SerializeField] [Min(0f)] public float PrestigeBonusPercentPerPoint {get; private set;} = 10f;
 
+        [Header("Daily reward")]
+        [Tooltip("Reward = max(minimum, revenue for these minutes) × streak day.")]
+        [field:SerializeField] [Min(0f)] public float DailyRewardRevenueMinutes {get; private set;} = 30f;
+        [field:SerializeField] [Min(0f)] public double DailyRewardMinimum {get; private set;} = 100;
+        [Tooltip("Claiming on consecutive UTC days grows the streak up to this day.")]
+        [field:SerializeField] [Min(1)] public int DailyRewardMaxStreak {get; private set;} = 7;
+
         [Header("Achievements")]
         [SerializeField] private AchievementDefinition[] achievements = new AchievementDefinition[0];
 

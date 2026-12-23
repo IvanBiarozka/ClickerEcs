@@ -180,6 +180,19 @@ namespace ClickToEarn.Tests.EditMode
             return result;
         }
 
+        public DailyRewardView CreateDailyRewardView(out Button button, out TextMeshProUGUI text)
+        {
+            GameObject root = Track(new GameObject("DailyRewardView"));
+            DailyRewardView view = root.AddComponent<DailyRewardView>();
+            button = CreateChild<Button>(root, "ClaimButton");
+            text = CreateChild<TextMeshProUGUI>(root, "Text");
+            SerializedObject so = new SerializedObject(view);
+            so.FindProperty(BackingField(nameof(DailyRewardView.ClaimButton))).objectReferenceValue = button;
+            so.FindProperty("buttonText").objectReferenceValue = text;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return view;
+        }
+
         public MoneyView CreateMoneyView()
         {
             GameObject go = Track(new GameObject("MoneyView"));

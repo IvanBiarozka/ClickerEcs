@@ -182,7 +182,7 @@ namespace ClickToEarn.Tests.EditMode
         }
 
         [Test]
-        public void SaveThenLoad_RoundTripsEarningsAndPrestige()
+        public void SaveThenLoad_RoundTripsEarningsPrestigeAndDailyReward()
         {
             int bank = CreateBank(10);
             ref BankComponent bankComponent = ref Get<BankComponent>(bank);
@@ -190,6 +190,9 @@ namespace ClickToEarn.Tests.EditMode
             bankComponent.earnedSinceReset = 200;
             ref PrestigeComponent prestige = ref AddPrestige(bank, points: 7);
             prestige.resets = 2;
+            ref DailyRewardComponent daily = ref World.GetPool<DailyRewardComponent>().Add(bank);
+            daily.lastClaimTicks = 123456789;
+            daily.streak = 4;
             SaveGameSystem save = new SaveGameSystem();
             InitSystems(save);
             save.SaveProgress();
@@ -200,12 +203,15 @@ namespace ClickToEarn.Tests.EditMode
             World = new Leopotam.EcsLite.EcsWorld();
             int loadedBank = CreateBank(0);
             AddPrestige(loadedBank);
+            World.GetPool<DailyRewardComponent>().Add(loadedBank);
             InitSystems(new LoadGameSystem());
 
             Assert.That(Get<BankComponent>(loadedBank).totalEarned, Is.EqualTo(500));
             Assert.That(Get<BankComponent>(loadedBank).earnedSinceReset, Is.EqualTo(200));
             Assert.That(Get<PrestigeComponent>(loadedBank).points, Is.EqualTo(7));
             Assert.That(Get<PrestigeComponent>(loadedBank).resets, Is.EqualTo(2));
+            Assert.That(Get<DailyRewardComponent>(loadedBank).lastClaimTicks, Is.EqualTo(123456789));
+            Assert.That(Get<DailyRewardComponent>(loadedBank).streak, Is.EqualTo(4));
         }
 
         [Test]
