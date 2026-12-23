@@ -182,6 +182,33 @@ namespace ClickToEarn.Tests.EditMode
         }
 
         [Test]
+        public void SaveThenLoad_RoundTripsEarningsAndPrestige()
+        {
+            int bank = CreateBank(10);
+            ref BankComponent bankComponent = ref Get<BankComponent>(bank);
+            bankComponent.totalEarned = 500;
+            bankComponent.earnedSinceReset = 200;
+            ref PrestigeComponent prestige = ref AddPrestige(bank, points: 7);
+            prestige.resets = 2;
+            SaveGameSystem save = new SaveGameSystem();
+            InitSystems(save);
+            save.SaveProgress();
+            Systems.Destroy();
+            Systems = null;
+
+            World.Destroy();
+            World = new Leopotam.EcsLite.EcsWorld();
+            int loadedBank = CreateBank(0);
+            AddPrestige(loadedBank);
+            InitSystems(new LoadGameSystem());
+
+            Assert.That(Get<BankComponent>(loadedBank).totalEarned, Is.EqualTo(500));
+            Assert.That(Get<BankComponent>(loadedBank).earnedSinceReset, Is.EqualTo(200));
+            Assert.That(Get<PrestigeComponent>(loadedBank).points, Is.EqualTo(7));
+            Assert.That(Get<PrestigeComponent>(loadedBank).resets, Is.EqualTo(2));
+        }
+
+        [Test]
         public void LoadGameSystem_Init_NoSave_KeepsSceneValues()
         {
             int bank = CreateBank(5f);

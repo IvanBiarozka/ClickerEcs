@@ -15,3 +15,5 @@ MonoBehaviour:
   <AutosaveIntervalSeconds>k__BackingField: 30
   <OfflineIncomeMaxHours>k__BackingField: 8
   <OfflineIncomeMinSeconds>k__BackingField: 60
+  <PrestigeEarningsPerPoint>k__BackingField: 1000
+  <PrestigeBonusPercentPerPoint>k__BackingField: 10

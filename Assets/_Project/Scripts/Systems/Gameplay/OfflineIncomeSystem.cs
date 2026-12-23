@@ -23,6 +23,7 @@ namespace ClickToEarn.Systems.Gameplay
         private readonly EcsPoolInject<BankComponent> _bankPool = default;
         private readonly EcsPoolInject<LastSaveTimeComponent> _lastSaveTimePool = default;
         private readonly EcsPoolInject<RevenueComponent> _revenuePool = default;
+        private readonly EcsPoolInject<PrestigeComponent> _prestigePool = default;
         private readonly EcsPoolInject<OfflineIncomeEarnedEvent> _offlineIncomePool = default;
         private readonly EcsPoolInject<BalanceChangedEvent> _balanceChangedPool = default;
         private readonly EcsPoolInject<SaveGameEvent> _saveGamePool = default;
@@ -42,11 +43,13 @@ namespace ClickToEarn.Systems.Gameplay
                     continue;
 
                 seconds = Math.Min(seconds, _config.Value.OfflineIncomeMaxHours * 3600.0);
-                double income = IncomeQueries.TotalRevenuePerSecond(_revenueFilter.Value, _revenuePool.Value) * seconds;
+                double income = IncomeQueries.TotalRevenuePerSecond(_revenueFilter.Value, _revenuePool.Value)
+                    * IncomeQueries.PrestigeMultiplier(bankEntity, _prestigePool.Value, _config.Value)
+                    * seconds;
                 if (income <= 0)
                     continue;
 
-                _bankPool.Value.Get(bankEntity).bankBalance += income;
+                IncomeQueries.Credit(ref _bankPool.Value.Get(bankEntity), income);
                 ref OfflineIncomeEarnedEvent earned = ref _offlineIncomePool.Value.Add(bankEntity);
                 earned.amount = income;
                 earned.seconds = seconds;

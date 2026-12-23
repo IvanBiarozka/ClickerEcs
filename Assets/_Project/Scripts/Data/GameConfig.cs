@@ -18,5 +18,11 @@ namespace ClickToEarn.Data
         [field:SerializeField] [Min(0f)] public float OfflineIncomeMaxHours {get; private set;} = 8f;
         [Tooltip("Shorter absences pay nothing and show no popup.")]
         [field:SerializeField] [Min(0f)] public float OfflineIncomeMinSeconds {get; private set;} = 60f;
+
+        [Header("Prestige")]
+        [Tooltip("Points for a reset = floor(sqrt(earned since last reset / this)).")]
+        [field:SerializeField] [Min(1f)] public double PrestigeEarningsPerPoint {get; private set;} = 1000;
+        [Tooltip("Revenue bonus per prestige point, percent.")]
+        [field:SerializeField] [Min(0f)] public float PrestigeBonusPercentPerPoint {get; private set;} = 10f;
     }
 }

@@ -34,6 +34,20 @@ namespace ClickToEarn.Tests.EditMode
         }
 
         [Test]
+        public void Init_WithPrestigePoints_AppliesBonus()
+        {
+            TestObjects.SetConfigValue(Config, nameof(GameConfig.PrestigeBonusPercentPerPoint), 100f);
+            int bank = CreateBankSavedAgo(0, TimeSpan.FromMinutes(10));
+            AddPrestige(bank, points: 1);
+            CreateBusiness(Objects.CreateBusinessData(revenuePerSecond: 1), isAvailable: true);
+
+            InitSystems(new OfflineIncomeSystem());
+
+            Assert.That(Get<BankComponent>(bank).bankBalance, Is.EqualTo(2 * 600).Within(1e-6));
+            Assert.That(Get<BankComponent>(bank).earnedSinceReset, Is.EqualTo(2 * 600).Within(1e-6));
+        }
+
+        [Test]
         public void Init_AwayLongerThanCap_PaysOnlyCap()
         {
             TestObjects.SetConfigValue(Config, nameof(GameConfig.OfflineIncomeMaxHours), 2f);

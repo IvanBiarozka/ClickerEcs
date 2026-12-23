@@ -24,6 +24,7 @@ namespace ClickToEarn.Systems.Persistence
         private readonly EcsFilterInject<Inc<BankComponent>> _bankFilter = default;
         private readonly EcsPoolInject<RevenueComponent> _revenuePool = default;
         private readonly EcsPoolInject<BankComponent> _bankPool = default;
+        private readonly EcsPoolInject<PrestigeComponent> _prestigePool = default;
         private readonly EcsPoolInject<LastSaveTimeComponent> _lastSaveTimePool = default;
         private readonly EcsCustomInject<SaveService> _saveService = default;
 
@@ -46,6 +47,14 @@ namespace ClickToEarn.Systems.Persistence
             {
                 ref BankComponent bank = ref _bankPool.Value.Get(bankEntity);
                 bank.bankBalance = save.bankBalance;
+                bank.totalEarned = save.totalEarned;
+                bank.earnedSinceReset = save.earnedSinceReset;
+                if (_prestigePool.Value.Has(bankEntity))
+                {
+                    ref PrestigeComponent prestige = ref _prestigePool.Value.Get(bankEntity);
+                    prestige.points = save.prestigePoints;
+                    prestige.resets = save.prestigeResets;
+                }
 
                 ref LastSaveTimeComponent last = ref _lastSaveTimePool.Value.Add(bankEntity);
                 last.ticks = TryParseTicks(save.lastSaveTimeUtc);

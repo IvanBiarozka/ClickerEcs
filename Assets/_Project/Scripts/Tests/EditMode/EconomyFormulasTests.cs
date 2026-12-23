@@ -28,6 +28,22 @@ namespace ClickToEarn.Tests.EditMode
             Assert.That(revenue, Is.EqualTo(1f));
         }
 
+        [TestCase(0, 0)]
+        [TestCase(999, 0)]
+        [TestCase(1000, 1)]
+        [TestCase(4000, 2)]
+        [TestCase(1e8, 316)]
+        public void PrestigePointsFor_IsFloorSqrtOfEarnedOverBase(double earned, long expected)
+        {
+            Assert.That(EconomyFormulas.PrestigePointsFor(earned, 1000), Is.EqualTo(expected));
+        }
+
+        [Test]
+        public void PrestigeMultiplier_AddsBonusPerPoint()
+        {
+            Assert.That(EconomyFormulas.PrestigeMultiplier(3, 10f), Is.EqualTo(1.3).Within(1e-9));
+        }
+
         [TestCase(0, 10.0)]
         [TestCase(1, 11.5)]
         [TestCase(10, 40.455577357)]

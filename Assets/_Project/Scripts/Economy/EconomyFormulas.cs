@@ -28,5 +28,13 @@ namespace ClickToEarn.Economy
         /// </summary>
         public static double LevelUpPrice(double priceToOpen, double growth, int currentLevel) =>
             priceToOpen * Math.Pow(growth, currentLevel);
+
+        /// <summary>Prestige points a reset would grant: <c>floor(sqrt(earned / earningsPerPoint))</c>.</summary>
+        public static long PrestigePointsFor(double earnedSinceReset, double earningsPerPoint) =>
+            earnedSinceReset <= 0 ? 0 : (long)Math.Floor(Math.Sqrt(earnedSinceReset / earningsPerPoint));
+
+        /// <summary>Revenue multiplier from prestige points: <c>1 + points × bonus%</c>.</summary>
+        public static double PrestigeMultiplier(long points, float bonusPercentPerPoint) =>
+            1.0 + points * bonusPercentPerPoint / 100.0;
     }
 }

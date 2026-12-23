@@ -139,6 +139,26 @@ namespace ClickToEarn.Tests.EditMode
             return result;
         }
 
+        public TestPrestigeView CreatePrestigeView()
+        {
+            GameObject root = Track(new GameObject("PrestigeView"));
+            PrestigeView view = root.AddComponent<PrestigeView>();
+            TestPrestigeView result = new TestPrestigeView
+            {
+                View = view,
+                Button = CreateChild<Button>(root, "PrestigeButton"),
+                InfoText = CreateChild<TextMeshProUGUI>(root, "Info"),
+                ButtonText = CreateChild<TextMeshProUGUI>(root, "ButtonText")
+            };
+
+            SerializedObject so = new SerializedObject(view);
+            so.FindProperty(BackingField(nameof(PrestigeView.PrestigeButton))).objectReferenceValue = result.Button;
+            so.FindProperty("infoText").objectReferenceValue = result.InfoText;
+            so.FindProperty("buttonText").objectReferenceValue = result.ButtonText;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return result;
+        }
+
         public MoneyView CreateMoneyView()
         {
             GameObject go = Track(new GameObject("MoneyView"));
@@ -207,5 +227,13 @@ namespace ClickToEarn.Tests.EditMode
         public GameObject Window;
         public TextMeshProUGUI MessageText;
         public Button CloseButton;
+    }
+
+    public sealed class TestPrestigeView
+    {
+        public PrestigeView View;
+        public Button Button;
+        public TextMeshProUGUI InfoText;
+        public TextMeshProUGUI ButtonText;
     }
 }

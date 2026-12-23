@@ -21,6 +21,8 @@ namespace ClickToEarn.Tests.EditMode
         {
             int bank = CreateBank(0.55f);
             AttachMoneyView(bank);
+            AddPrestige(bank, points: 1);
+            AttachPrestigeView();
             for (int i = 0; i < 3; i++)
             {
                 int business = CreateBusiness(Objects.CreateBusinessData(revenuePerSecond: 1f + i), isAvailable: i < 2);

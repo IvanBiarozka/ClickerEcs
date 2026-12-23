@@ -99,6 +99,20 @@ namespace ClickToEarn.Tests.EditMode
             return view;
         }
 
+        protected ref PrestigeComponent AddPrestige(int bankEntity, long points = 0)
+        {
+            ref PrestigeComponent prestige = ref World.GetPool<PrestigeComponent>().Add(bankEntity);
+            prestige.points = points;
+            return ref prestige;
+        }
+
+        protected TestPrestigeView AttachPrestigeView()
+        {
+            TestPrestigeView view = Objects.CreatePrestigeView();
+            World.GetPool<PrestigeViewComponent>().Add(World.NewEntity()).view = view.View;
+            return view;
+        }
+
         protected TestOfflineIncomeView AttachOfflineIncomeView()
         {
             TestOfflineIncomeView view = Objects.CreateOfflineIncomeView();
