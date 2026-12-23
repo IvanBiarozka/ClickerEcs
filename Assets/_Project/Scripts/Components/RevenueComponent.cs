@@ -1,17 +1,16 @@
-using System;
 using ClickToEarn.Data;
 using ClickToEarn.Economy;
-using UnityEngine;
 
 namespace ClickToEarn.Components
 {
-    [Serializable]
+    /// <summary>
+    /// State of one business. Created by <see cref="Systems.Gameplay.SpawnBusinessesSystem"/>
+    /// from <see cref="GameConfig.Businesses"/>.
+    /// </summary>
     public struct RevenueComponent
     {
         public BusinessDataContainer businessDataContainer;
-        [Min(1)] public int level;
-
-        [Header("Improve data")]
+        public int level;
         public bool isAvailable;
         public bool isSmallImproved;
         public bool isHugeImproved;

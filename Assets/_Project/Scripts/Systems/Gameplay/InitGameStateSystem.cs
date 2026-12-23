@@ -7,7 +7,7 @@ namespace ClickToEarn.Systems.Gameplay
     /// <summary>
     /// First init system: adds runtime-only components that the scene does not provide —
     /// <see cref="PrestigeComponent"/> and <see cref="DailyRewardComponent"/> on the bank and <see cref="BusinessStartStateComponent"/>
-    /// (a copy of the scene values) on every business. Must run before loading the save.
+    /// (a copy of the spawned values) on every business. Must run after spawning and before loading the save.
     /// </summary>
     public class InitGameStateSystem : IEcsInitSystem
     {

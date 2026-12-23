@@ -2,6 +2,7 @@ using System;
 using ClickToEarn.Data;
 using ClickToEarn.Services.Save;
 using ClickToEarn.Services.Timing;
+using ClickToEarn.Views;
 using ClickToEarn.Systems.Persistence;
 using Leopotam.EcsLite;
 using Leopotam.EcsLite.Di;
@@ -23,6 +24,7 @@ namespace ClickToEarn.Infrastructure
         private readonly GameConfig _config;
         private readonly SaveService _saveService;
         private readonly ITimeService _timeService;
+        private readonly IBusinessViewFactory _businessViewFactory;
         private readonly EcsUguiEmitter _uguiEmitter;
         private readonly IApplicationEvents _applicationEvents;
 
@@ -32,11 +34,12 @@ namespace ClickToEarn.Infrastructure
 
         [Inject]
         public EcsGame(GameConfig config, SaveService saveService, ITimeService timeService,
-            EcsUguiEmitter uguiEmitter, IApplicationEvents applicationEvents)
+            IBusinessViewFactory businessViewFactory, EcsUguiEmitter uguiEmitter, IApplicationEvents applicationEvents)
         {
             _config = config;
             _saveService = saveService;
             _timeService = timeService;
+            _businessViewFactory = businessViewFactory;
             _uguiEmitter = uguiEmitter;
             _applicationEvents = applicationEvents;
         }
@@ -49,7 +52,7 @@ namespace ClickToEarn.Infrastructure
             _saveGameSystem = new SaveGameSystem();
             _systems.ConvertScene();
             _systems.AddGameSystems(_saveGameSystem);
-            _systems.Inject(_config, _saveService, _timeService);
+            _systems.Inject(_config, _saveService, _timeService, _businessViewFactory);
             _systems.InjectUgui(_uguiEmitter);
             _systems.Init();
 

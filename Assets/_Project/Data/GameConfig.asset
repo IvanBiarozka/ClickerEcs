@@ -12,6 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b76ed58547a814048b9b4032ec59a83f, type: 3}
   m_Name: GameConfig
   m_EditorClassIdentifier: ClickToEarn.Runtime::ClickToEarn.Data.GameConfig
+  businesses:
+  - {fileID: 11400000, guid: af487061693dd48128915ee9a57d48e4, type: 2}
+  - {fileID: 11400000, guid: ed9fe06ca03b54422908cf8fa5b0bc8e, type: 2}
   <AutosaveIntervalSeconds>k__BackingField: 30
   <OfflineIncomeMaxHours>k__BackingField: 8
   <OfflineIncomeMinSeconds>k__BackingField: 60

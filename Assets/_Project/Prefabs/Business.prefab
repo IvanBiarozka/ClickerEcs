@@ -1516,10 +1516,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6905971518563544834}
   - component: {fileID: 4108931056341812608}
-  - component: {fileID: 3327068932931852089}
-  - component: {fileID: 5217328628763545320}
   - component: {fileID: 4467032548050351018}
-  - component: {fileID: 6539421371490599282}
   m_Layer: 5
   m_Name: Business
   m_TagString: Untagged
@@ -1564,39 +1561,6 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4091298486796205315}
   m_CullTransparentMesh: 1
---- !u!114 &3327068932931852089
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4091298486796205315}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 236f59dc59fdd4c8a846a7fc5bb735ba, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Leopotam.EcsLite::Voody.UniLeo.Lite.ConvertToEntity
-  convertMode: 0
-  customWorld: 
---- !u!114 &5217328628763545320
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4091298486796205315}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 10f1856c45d0d4a1da02f4ef686d6a47, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RevenueComponentProvider
-  value:
-    businessDataContainer: {fileID: 0}
-    level: 1
-    isAvailable: 0
-    isSmallImproved: 0
-    isHugeImproved: 0
-    hasManager: 0
 --- !u!114 &4467032548050351018
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1624,20 +1588,6 @@ MonoBehaviour:
   lvlSlider: {fileID: 8439858552682438746}
   titleText: {fileID: 2083779007541389226}
   managerText: {fileID: 780988818918833334}
---- !u!114 &6539421371490599282
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4091298486796205315}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4fc0a124782d4402385b003e94a9ecdb, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: ClickToEarn.Runtime::ClickToEarn.ComponentProviders.BusinessViewComponentProvider
-  value:
-    view: {fileID: 4467032548050351018}
 --- !u!1 &4814414712304106591
 GameObject:
   m_ObjectHideFlags: 0

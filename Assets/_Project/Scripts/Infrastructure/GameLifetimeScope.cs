@@ -1,6 +1,7 @@
 using ClickToEarn.Data;
 using ClickToEarn.Services.Save;
 using ClickToEarn.Services.Timing;
+using ClickToEarn.Views;
 using Leopotam.EcsLite.Unity.Ugui;
 using UnityEngine;
 using VContainer;
@@ -17,6 +18,8 @@ namespace ClickToEarn.Infrastructure
     {
         [SerializeField] private EcsUguiEmitter emitter;
         [SerializeField] private GameConfig gameConfig;
+        [SerializeField] private BusinessView businessPrefab;
+        [SerializeField] private RectTransform businessContainer;
 
         protected override void Configure(IContainerBuilder builder)
         {
@@ -24,6 +27,7 @@ namespace ClickToEarn.Infrastructure
             builder.RegisterInstance(new SaveService());
             builder.Register<ITimeService, UnityTimeService>(Lifetime.Singleton);
             builder.RegisterComponent(emitter);
+            builder.RegisterInstance<IBusinessViewFactory>(new BusinessViewFactory(businessPrefab, businessContainer));
             builder.RegisterComponentOnNewGameObject<ApplicationEvents>(Lifetime.Singleton, nameof(ApplicationEvents))
                 .UnderTransform(transform)
                 .As<IApplicationEvents>();

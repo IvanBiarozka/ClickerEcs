@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ClickToEarn.Data.BusinessDataContainer
   <Id>k__BackingField: af487061693dd48128915ee9a57d48e4
   <DisplayName>k__BackingField: Lemonade Stand
+  <IsUnlockedAtStart>k__BackingField: 1
   <RevenuePerSecond>k__BackingField: 1
   <MaxLevel>k__BackingField: 5
   <PriceToOpen>k__BackingField: 10

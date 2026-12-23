@@ -13,6 +13,8 @@ namespace ClickToEarn.Data
         [Tooltip("Save key. Generated automatically from the asset GUID, cannot be edited.")]
         [field:SerializeField] [field:ReadOnly] public string Id {get; private set;}
         [field:SerializeField] public string DisplayName {get; private set;}
+        [Tooltip("Open from the start of a new game (and after a prestige reset).")]
+        [field:SerializeField] public bool IsUnlockedAtStart {get; private set;}
 
         [Header("Basic data")]
         [field:SerializeField] [Min(0f)] public double RevenuePerSecond {get; private set;}
