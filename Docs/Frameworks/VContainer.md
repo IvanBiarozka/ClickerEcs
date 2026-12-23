@@ -81,6 +81,7 @@ GameLifetimeScope (объект GameLifetimeScope в Main.unity)
   ├── SaveService            RegisterInstance(new SaveService())
   ├── ITimeService           Register<ITimeService, UnityTimeService>(Singleton)
   ├── EcsUguiEmitter         RegisterComponent(emitter)          — поле в инспекторе
+  ├── IBusinessViewFactory   RegisterInstance(new BusinessViewFactory(businessPrefab, businessContainer))
   ├── IApplicationEvents     RegisterComponentOnNewGameObject<ApplicationEvents>(...).UnderTransform(transform)
   ├── EcsGame                RegisterEntryPoint                  — IStartable, ITickable, IDisposable
   └── FrameAllocationMonitor RegisterEntryPoint                  — только #if DEVELOPMENT_BUILD && !UNITY_EDITOR

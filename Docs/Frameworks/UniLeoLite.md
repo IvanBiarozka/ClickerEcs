@@ -63,5 +63,5 @@ _systems
 ## Как это используется в проекте
 
 - `EcsGame.Start()` вызывает `_systems.ConvertScene()` до добавления систем.
-- `BankComponentProvider` — на объекте денег; `RevenueComponentProvider` — на каждом префабе бизнеса. Ссылки на `BusinessDataContainer` и `BusinessView` задаются в инспекторе.
+- Через UniLeo из сцены создаются банк (`BankComponentProvider`, `MoneyViewComponentProvider`) и панели UI (провайдеры `*ViewComponentProvider`). Бизнесы через UniLeo **не** создаются: их сущности и карточки создаёт `SpawnBusinessesSystem` из `GameConfig.Businesses`, а `Business.prefab` — чистый View без `ConvertToEntity` (иначе UniLeo сделал бы для созданной карточки вторую сущность). Ссылки на `BusinessDataContainer` и `BusinessView` задаются в инспекторе.
 - **Порядок сущностей в фильтре = порядок `FindObjectsOfType`, не порядок иерархии.** Поэтому сохранения сопоставляются по `BusinessDataContainer.Id`, а не по порядку.
