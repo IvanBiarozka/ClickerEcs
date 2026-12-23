@@ -9,19 +9,20 @@ namespace ClickToEarn.Tests.EditMode
     public class BusinessBalanceCsvTests
     {
         private const string Header =
-            "asset,displayName,revenuePerSecond,maxLevel,priceToOpen,priceGrowth,smallImprovementPrice," +
+            "asset,displayName,unlockedAtStart,revenuePerSecond,maxLevel,priceToOpen,priceGrowth,smallImprovementPrice," +
             "hugeImprovementPrice,smallImprovementPercent,hugeImprovementPercent,managerPrice\n";
 
         [Test]
         public void Parse_ReadsRowsWithInvariantNumbers()
         {
             List<BusinessBalanceRow> rows = BusinessBalanceCsv.Parse(
-                Header + "BusinessData1,Lemonade Stand,1.5,25,10,1.15,20,50,50,100,50\n");
+                Header + "BusinessData1,Lemonade Stand,TRUE,1.5,25,10,1.15,20,50,50,100,50\n");
 
             Assert.That(rows, Has.Count.EqualTo(1));
             BusinessBalanceRow row = rows[0];
             Assert.That(row.Asset, Is.EqualTo("BusinessData1"));
             Assert.That(row.DisplayName, Is.EqualTo("Lemonade Stand"));
+            Assert.That(row.UnlockedAtStart, Is.True);
             Assert.That(row.RevenuePerSecond, Is.EqualTo(1.5));
             Assert.That(row.MaxLevel, Is.EqualTo(25));
             Assert.That(row.PriceGrowth, Is.EqualTo(1.15));
@@ -32,9 +33,9 @@ namespace ClickToEarn.Tests.EditMode
         [Test]
         public void Parse_QuotedFieldsAndBlankLinesAndColumnOrder()
         {
-            string csv = "displayName,asset,revenuePerSecond,maxLevel,priceToOpen,priceGrowth,smallImprovementPrice," +
+            string csv = "displayName,asset,unlockedAtStart,revenuePerSecond,maxLevel,priceToOpen,priceGrowth,smallImprovementPrice," +
                 "hugeImprovementPrice,smallImprovementPercent,hugeImprovementPercent,managerPrice\r\n" +
-                "\"Bob's \"\"Best\"\", Inc.\",BusinessData3,2,10,30,1.2,1,2,3,4,5\r\n\r\n";
+                "\"Bob's \"\"Best\"\", Inc.\",BusinessData3,0,2,10,30,1.2,1,2,3,4,5\r\n\r\n";
 
             BusinessBalanceRow row = BusinessBalanceCsv.Parse(csv)[0];
 
@@ -52,8 +53,14 @@ namespace ClickToEarn.Tests.EditMode
         public void Parse_BadNumber_ThrowsWithLine()
         {
             FormatException error = Assert.Throws<FormatException>(() =>
-                BusinessBalanceCsv.Parse(Header + "A,B,abc,1,1,1,1,1,1,1,1\n"));
+                BusinessBalanceCsv.Parse(Header + "A,B,false,abc,1,1,1,1,1,1,1\n"));
             Assert.That(error.Message, Does.Contain("Line 2"));
+        }
+
+        [Test]
+        public void Parse_BadFlag_Throws()
+        {
+            Assert.Throws<FormatException>(() => BusinessBalanceCsv.Parse(Header + "A,B,maybe,1,1,1,1,1,1,1,1,1\n"));
         }
 
         [Test]
@@ -61,7 +68,7 @@ namespace ClickToEarn.Tests.EditMode
         {
             BusinessBalanceRow original = new BusinessBalanceRow
             {
-                Asset = "X", DisplayName = "Comma, Name", RevenuePerSecond = 0.1, MaxLevel = 3, PriceToOpen = 1e12,
+                Asset = "X", DisplayName = "Comma, Name", UnlockedAtStart = true, RevenuePerSecond = 0.1, MaxLevel = 3, PriceToOpen = 1e12,
                 PriceGrowth = 1.07, SmallImprovementPrice = 2, HugeImprovementPrice = 3,
                 SmallImprovementPercent = 25.5f, HugeImprovementPercent = 75f, ManagerPrice = 4
             };
@@ -69,6 +76,7 @@ namespace ClickToEarn.Tests.EditMode
             BusinessBalanceRow parsed = BusinessBalanceCsv.Parse(BusinessBalanceCsv.Write(new[] { original }))[0];
 
             Assert.That(parsed.DisplayName, Is.EqualTo(original.DisplayName));
+            Assert.That(parsed.UnlockedAtStart, Is.True);
             Assert.That(parsed.RevenuePerSecond, Is.EqualTo(original.RevenuePerSecond));
             Assert.That(parsed.PriceToOpen, Is.EqualTo(original.PriceToOpen));
             Assert.That(parsed.PriceGrowth, Is.EqualTo(original.PriceGrowth));

@@ -11,6 +11,17 @@ namespace ClickToEarn.Tests.EditMode
         private const string ConfigPath = "Assets/_Project/Data/GameConfig.asset";
 
         [Test]
+        public void Businesses_AreSetUniqueAndAtLeastOneUnlockedAtStart()
+        {
+            GameConfig config = AssetDatabase.LoadAssetAtPath<GameConfig>(ConfigPath);
+            Assert.That(config.Businesses, Is.Not.Empty);
+            Assert.That(config.Businesses, Has.None.Null, "Empty slot in GameConfig.Businesses.");
+            Assert.That(config.Businesses, Is.Unique, "A business config is listed twice: both cards would share one save id.");
+            Assert.That(config.Businesses, Has.Some.Matches<BusinessDataContainer>(b => b.IsUnlockedAtStart),
+                "No business is unlocked at start: a new game could never earn money.");
+        }
+
+        [Test]
         public void Achievements_HaveUniqueNonEmptyIdsAndTitles()
         {
             GameConfig config = AssetDatabase.LoadAssetAtPath<GameConfig>(ConfigPath);

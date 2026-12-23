@@ -10,6 +10,7 @@ namespace ClickToEarn.Balance
     {
         public string Asset;
         public string DisplayName;
+        public bool UnlockedAtStart;
         public double RevenuePerSecond;
         public int MaxLevel;
         public double PriceToOpen;
@@ -30,7 +31,7 @@ namespace ClickToEarn.Balance
     {
         public static readonly string[] Columns =
         {
-            "asset", "displayName", "revenuePerSecond", "maxLevel", "priceToOpen", "priceGrowth",
+            "asset", "displayName", "unlockedAtStart", "revenuePerSecond", "maxLevel", "priceToOpen", "priceGrowth",
             "smallImprovementPrice", "hugeImprovementPrice", "smallImprovementPercent", "hugeImprovementPercent",
             "managerPrice"
         };
@@ -67,10 +68,21 @@ namespace ClickToEarn.Balance
                     return value;
                 }
 
+                bool Flag(string column)
+                {
+                    string value = Cell(column).ToLowerInvariant();
+                    if (value == "true" || value == "1" || value == "yes")
+                        return true;
+                    if (value == "false" || value == "0" || value == "no" || value == "")
+                        return false;
+                    throw new FormatException($"Line {line + 1}: '{column}' is not true/false: '{Cell(column)}'.");
+                }
+
                 BusinessBalanceRow row = new BusinessBalanceRow
                 {
                     Asset = Cell("asset"),
                     DisplayName = Cell("displayName"),
+                    UnlockedAtStart = Flag("unlockedAtStart"),
                     RevenuePerSecond = Number("revenuePerSecond"),
                     MaxLevel = (int)Number("maxLevel"),
                     PriceToOpen = Number("priceToOpen"),
@@ -96,6 +108,7 @@ namespace ClickToEarn.Balance
             {
                 builder.Append(Quote(row.Asset)).Append(',')
                     .Append(Quote(row.DisplayName)).Append(',')
+                    .Append(row.UnlockedAtStart ? "true" : "false").Append(',')
                     .Append(Format(row.RevenuePerSecond)).Append(',')
                     .Append(row.MaxLevel.ToString(CultureInfo.InvariantCulture)).Append(',')
                     .Append(Format(row.PriceToOpen)).Append(',')

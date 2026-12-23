@@ -22,6 +22,8 @@ namespace ClickToEarn.Tests.EditMode
         protected SaveService SaveService;
         protected FakeTimeService TimeService;
         protected GameConfig Config;
+        /// <summary>Optional; injected into systems only when set.</summary>
+        protected IBusinessViewFactory ViewFactory;
         protected TestObjects Objects;
         protected string SaveDirectory;
 
@@ -31,6 +33,7 @@ namespace ClickToEarn.Tests.EditMode
             World = new EcsWorld();
             Objects = new TestObjects();
             TimeService = new FakeTimeService();
+            ViewFactory = null;
             Config = Objects.CreateGameConfig();
             SaveDirectory = Path.Combine(Path.GetTempPath(), "ClickToEarnTests_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(SaveDirectory);
@@ -65,7 +68,11 @@ namespace ClickToEarn.Tests.EditMode
         {
             Systems = new EcsSystems(World);
             addSystems(Systems);
-            Systems.Inject(Config, SaveService, TimeService).Init();
+            if (ViewFactory != null)
+                Systems.Inject(Config, SaveService, TimeService, ViewFactory);
+            else
+                Systems.Inject(Config, SaveService, TimeService);
+            Systems.Init();
         }
 
         protected int CreateBank(double balance)

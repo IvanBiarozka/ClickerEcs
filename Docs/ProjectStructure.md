@@ -12,7 +12,7 @@ ClickerEcs/
 │   ├── _Project/                      # весь код и контент игры
 │   │   ├── Data/                      # BusinessData1/2.asset (бизнесы), GameConfig.asset (общие настройки)
 │   │   │   └── Balance/               # businesses.csv — таблица баланса (Tools → Balance)
-│   │   ├── Prefabs/                   # Business.prefab, LayoutPair.prefab
+│   │   ├── Prefabs/                   # Business.prefab — карточка бизнеса (чистый View, создаётся из кода)
 │   │   ├── Scenes/                    # Main.unity — единственная сцена
 │   │   └── Scripts/
 │   │       ├── Infrastructure/        # GameLifetimeScope (VContainer), EcsGame, GameSystems, ApplicationEvents, FrameAllocationMonitor
@@ -55,6 +55,7 @@ GameLifetimeScope (MonoBehaviour на объекте GameLifetimeScope в Main.u
   ├── SaveService            RegisterInstance
   ├── ITimeService           Register<ITimeService, UnityTimeService>(Singleton)
   ├── EcsUguiEmitter         RegisterComponent (поле в инспекторе)
+  ├── IBusinessViewFactory   RegisterInstance(BusinessViewFactory(префаб, контейнер)) — поля в инспекторе
   ├── IApplicationEvents     ApplicationEvents на новом GameObject под scope (OnApplicationPause → event Paused)
   ├── EcsGame                RegisterEntryPoint: IStartable / ITickable / IDisposable
   └── FrameAllocationMonitor RegisterEntryPoint, только DEVELOPMENT_BUILD
@@ -69,7 +70,7 @@ GameLifetimeScope (MonoBehaviour на объекте GameLifetimeScope в Main.u
 | Сущность | Компоненты | Откуда берётся |
 |---|---|---|
 | Банк (одна) | `BankComponent` (баланс, `totalEarned`, `earnedSinceReset`), `MoneyViewComponent`, `PrestigeComponent`, `DailyRewardComponent`, `LastSaveTimeComponent` (если был сейв) | Объект `Money` (`BankComponentProvider`, `MoneyViewComponentProvider`); остальное добавляют `InitGameStateSystem` и `LoadGameSystem` |
-| Бизнес (N штук) | `RevenueComponent` (уровень, открыт, апгрейды, менеджер), `BusinessViewComponent`, `BusinessStartStateComponent` | Экземпляр `Business.prefab` (`RevenueComponentProvider`, `BusinessViewComponentProvider`); стартовое состояние — `InitGameStateSystem` |
+| Бизнес (по одному на `GameConfig.Businesses`) | `RevenueComponent` (уровень, открыт, апгрейды, менеджер), `BusinessViewComponent`, `BusinessStartStateComponent` | `SpawnBusinessesSystem`: сущность из конфига, карточка — `IBusinessViewFactory` (экземпляр `Business.prefab` в `BusinessList`); стартовое состояние — `InitGameStateSystem` |
 | Достижение (по одному на определение) | `AchievementComponent` (индекс определения, выполнено) | `InitAchievementsSystem` из `GameConfig.Achievements` |
 | Панель UI (по одной) | `PrestigeViewComponent` / `DailyRewardViewComponent` / `AchievementsViewComponent` / `OfflineIncomeViewComponent` | Объекты на Canvas с провайдерами |
 
@@ -83,7 +84,8 @@ GameLifetimeScope (MonoBehaviour на объекте GameLifetimeScope в Main.u
 
 ```
 PreInit: WorldInitSystem (UniLeo, ConvertScene)          — сущности из сцены
-Init:    InitGameStateSystem → InitAchievementsSystem     — компоненты, которых нет в сцене; стартовое состояние
+Init:    SpawnBusinessesSystem                            — бизнесы и их карточки из GameConfig.Businesses
+         → InitGameStateSystem → InitAchievementsSystem   — компоненты, которых нет в сцене; стартовое состояние
          → LoadGameSystem → OfflineIncomeSystem           — сейв, доход за время отсутствия
          → InitViewsSystem                                — пометить всё изменённым для первой отрисовки
          → BusinessInputSystem → PrestigeInputSystem → DailyRewardInputSystem   — подписки на кнопки
@@ -135,11 +137,23 @@ Button.onClick (подписка из BusinessInputSystem)
 | Деньги | слева сверху | `MoneyView` |
 | Ежедневная награда | сверху по центру | `DailyRewardView` |
 | Престиж | справа сверху | `PrestigeView` |
-| Карточки бизнесов + «Hire manager» под ними | центр | `BusinessView` (префаб `Business`) |
+| Карточки бизнесов + «Hire manager» под ними | центр, горизонтальный ScrollRect `BusinessList` (карточки создаются в `Content`) | `BusinessView` (префаб `Business`) |
 | Достижения | снизу по центру | `AchievementsView` |
 | «While you were away» | модальное окно поверх всего (последний ребёнок Canvas) | `OfflineIncomeView` |
 
-Снимок интерфейса без Play Mode: **Tools → Debug → Capture Main Scene UI** (`SceneCapture`).
+Снимки интерфейса:
+- без Play Mode (только то, что лежит в сцене): **Tools → Debug → Capture Main Scene UI** (`SceneCapture`);
+- запущенной игры (с созданными карточками и живыми данными): `Explicit`-тест `MainSceneSmokeTests.CaptureScreenshot`:
+  ```bash
+  CAPTURE_PATH=runtime.png Unity -batchmode -burst-disable-compilation -projectPath . -runTests -testPlatform PlayMode \
+    -testFilter MainSceneSmokeTests.CaptureScreenshot -testResults capture.xml
+  ```
+
+### Как добавить бизнес
+
+1. Строка в `Data/Balance/businesses.csv` (новое имя в колонке `asset`) → **Tools → Balance → Import Businesses From CSV** — создаст `BusinessDataN.asset` с GUID-идентификатором.
+2. Добавить ассет в `GameConfig.Businesses` в нужное место списка.
+3. Всё: карточка появится в списке, сохранение подхватит бизнес по id. `GameConfigAssetTests` проверит, что конфиг не повторяется.
 
 ### Сервисы
 

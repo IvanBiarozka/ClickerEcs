@@ -15,13 +15,14 @@ namespace ClickToEarn.Infrastructure
     public static class GameSystems
     {
         /// <summary>
-        /// Order matters: init (start state → load → offline income → initial render → input), gameplay, persistence,
+        /// Order matters: init (spawn businesses → start state → load → offline income → initial render → input), gameplay, persistence,
         /// view, then one-frame event cleanup. See Docs/ProjectStructure.md.
         /// </summary>
         public static IEcsSystems AddGameSystems(this IEcsSystems systems, SaveGameSystem saveGameSystem)
         {
             return systems
                 // Init
+                .Add(new SpawnBusinessesSystem())
                 .Add(new InitGameStateSystem())
                 .Add(new InitAchievementsSystem())
                 .Add(new LoadGameSystem())

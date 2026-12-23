@@ -29,6 +29,7 @@ namespace ClickToEarn.Tests.EditMode
             double hugeImprovementPrice = 100,
             double managerPrice = 100,
             string displayName = "Test Business",
+            bool isUnlockedAtStart = false,
             float smallImprovementPercent = 50f,
             float hugeImprovementPercent = 100f)
         {
@@ -46,6 +47,7 @@ namespace ClickToEarn.Tests.EditMode
             SetDouble(so, BackingField(nameof(BusinessDataContainer.HugeImprovementPrice)), hugeImprovementPrice);
             SetDouble(so, BackingField(nameof(BusinessDataContainer.ManagerPrice)), managerPrice);
             so.FindProperty(BackingField(nameof(BusinessDataContainer.DisplayName))).stringValue = displayName;
+            so.FindProperty(BackingField(nameof(BusinessDataContainer.IsUnlockedAtStart))).boolValue = isUnlockedAtStart;
             SetFloat(so, BackingField(nameof(BusinessDataContainer.SmallImprovementPercent)), smallImprovementPercent);
             SetFloat(so, BackingField(nameof(BusinessDataContainer.HugeImprovementPercent)), hugeImprovementPercent);
             so.ApplyModifiedPropertiesWithoutUndo();
@@ -73,6 +75,13 @@ namespace ClickToEarn.Tests.EditMode
             else
                 property.floatValue = value;
             so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        public static void SetBusinesses(GameConfig config, params BusinessDataContainer[] businesses)
+        {
+            typeof(GameConfig)
+                .GetField("businesses", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                .SetValue(config, businesses);
         }
 
         public static void SetAchievements(GameConfig config, params AchievementDefinition[] achievements)

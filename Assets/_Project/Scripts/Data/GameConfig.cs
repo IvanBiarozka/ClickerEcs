@@ -10,6 +10,12 @@ namespace ClickToEarn.Data
     [CreateAssetMenu(fileName = "GameConfig", menuName = "Scriptable Objects/Game Config")]
     public class GameConfig : ScriptableObject
     {
+        [Header("Businesses")]
+        [Tooltip("Businesses in display order. Cards are spawned from this list at startup.")]
+        [SerializeField] private BusinessDataContainer[] businesses = new BusinessDataContainer[0];
+
+        public IReadOnlyList<BusinessDataContainer> Businesses => businesses;
+
         [Header("Saving")]
         [Tooltip("Progress is saved at least this often, in addition to saves after purchases and on pause.")]
         [field:SerializeField] [Min(1f)] public float AutosaveIntervalSeconds {get; private set;} = 30f;

@@ -132,6 +132,29 @@ namespace ClickToEarn.Tests.PlayMode
             Assert.That(daily.ClaimButton.interactable, Is.False);
         }
 
+        [UnityTest]
+        public IEnumerator BusinessCards_AreSpawnedFromConfig()
+        {
+            BusinessView[] cards = Object.FindObjectsByType<BusinessView>(FindObjectsSortMode.InstanceID);
+            Assert.That(cards.Length, Is.EqualTo(2));
+            Assert.That(cards.Select(card => card.transform.parent.name), Has.All.EqualTo("Content"));
+            Assert.That(cards.Count(card => !card.unlockButton.interactable), Is.EqualTo(1),
+                "Exactly the business marked unlocked at start is open in a new game.");
+            yield break;
+        }
+
+        /// <summary>
+        /// Not part of the normal run: saves a screenshot of the running game for reviewing UI.
+        /// Run with <c>-testFilter MainSceneSmokeTests.CaptureScreenshot</c>; output path from
+        /// the CAPTURE_PATH environment variable (default Builds/Captures/Runtime.png).
+        /// </summary>
+        [UnityTest, Explicit]
+        public IEnumerator CaptureScreenshot()
+        {
+            yield return null;
+            RuntimeUiCapture.Capture(System.Environment.GetEnvironmentVariable("CAPTURE_PATH") ?? "Builds/Captures/Runtime.png");
+        }
+
         /// <summary>Parses the money label, e.g. "Money: 23.4$" or "Money: 1.23K$".</summary>
         private static double ReadMoney()
         {

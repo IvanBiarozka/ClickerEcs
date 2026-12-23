@@ -52,6 +52,7 @@ namespace ClickToEarn.Balance
         {
             SerializedObject so = new SerializedObject(config);
             so.FindProperty(Field(nameof(BusinessDataContainer.DisplayName))).stringValue = row.DisplayName;
+            so.FindProperty(Field(nameof(BusinessDataContainer.IsUnlockedAtStart))).boolValue = row.UnlockedAtStart;
             so.FindProperty(Field(nameof(BusinessDataContainer.RevenuePerSecond))).doubleValue = row.RevenuePerSecond;
             so.FindProperty(Field(nameof(BusinessDataContainer.MaxLevel))).intValue = row.MaxLevel;
             so.FindProperty(Field(nameof(BusinessDataContainer.PriceToOpen))).doubleValue = row.PriceToOpen;
@@ -69,6 +70,7 @@ namespace ClickToEarn.Balance
         {
             Asset = config.name,
             DisplayName = config.DisplayName,
+            UnlockedAtStart = config.IsUnlockedAtStart,
             RevenuePerSecond = config.RevenuePerSecond,
             MaxLevel = config.MaxLevel,
             PriceToOpen = config.PriceToOpen,
