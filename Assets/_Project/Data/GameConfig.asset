@@ -17,3 +17,28 @@ MonoBehaviour:
   <OfflineIncomeMinSeconds>k__BackingField: 60
   <PrestigeEarningsPerPoint>k__BackingField: 1000
   <PrestigeBonusPercentPerPoint>k__BackingField: 10
+  achievements:
+  - id: earn_1k
+    title: Earn 1K$
+    type: 0
+    target: 1000
+  - id: earn_1m
+    title: Earn 1M$
+    type: 0
+    target: 1000000
+  - id: open_all
+    title: Open all businesses
+    type: 1
+    target: 2
+  - id: level_5
+    title: Reach level 5
+    type: 2
+    target: 5
+  - id: first_manager
+    title: Hire a manager
+    type: 3
+    target: 1
+  - id: first_prestige
+    title: Prestige once
+    type: 4
+    target: 1

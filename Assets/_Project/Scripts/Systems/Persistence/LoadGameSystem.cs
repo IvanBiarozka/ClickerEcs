@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ClickToEarn.Components;
+using ClickToEarn.Data;
 using ClickToEarn.Services.Save;
 using Leopotam.EcsLite;
 using Leopotam.EcsLite.Di;
@@ -26,6 +27,9 @@ namespace ClickToEarn.Systems.Persistence
         private readonly EcsPoolInject<BankComponent> _bankPool = default;
         private readonly EcsPoolInject<PrestigeComponent> _prestigePool = default;
         private readonly EcsPoolInject<LastSaveTimeComponent> _lastSaveTimePool = default;
+        private readonly EcsFilterInject<Inc<AchievementComponent>> _achievementFilter = default;
+        private readonly EcsPoolInject<AchievementComponent> _achievementPool = default;
+        private readonly EcsCustomInject<GameConfig> _config = default;
         private readonly EcsCustomInject<SaveService> _saveService = default;
 
         public void Init(IEcsSystems systems)
@@ -42,6 +46,8 @@ namespace ClickToEarn.Systems.Persistence
             {
                 RestoreBusinessesByOrder(save);
             }
+
+            RestoreAchievements(save);
 
             foreach (int bankEntity in _bankFilter.Value)
             {
@@ -95,6 +101,19 @@ namespace ClickToEarn.Systems.Persistence
 
                 ref RevenueComponent revenue = ref _revenuePool.Value.Get(entity);
                 Apply(ref revenue, save.businesses[index++]);
+            }
+        }
+
+        private void RestoreAchievements(GameSaveData save)
+        {
+            if (save.completedAchievements == null)
+                return;
+
+            HashSet<string> completed = new HashSet<string>(save.completedAchievements);
+            foreach (int entity in _achievementFilter.Value)
+            {
+                ref AchievementComponent achievement = ref _achievementPool.Value.Get(entity);
+                achievement.isCompleted = completed.Contains(_config.Value.Achievements[achievement.definitionIndex].id);
             }
         }
 

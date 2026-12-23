@@ -75,6 +75,27 @@ namespace ClickToEarn.Tests.EditMode
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
+        public static void SetAchievements(GameConfig config, params AchievementDefinition[] achievements)
+        {
+            typeof(GameConfig)
+                .GetField("achievements", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)
+                .SetValue(config, achievements);
+        }
+
+        public static AchievementDefinition Achievement(string id, AchievementType type, double target) =>
+            new AchievementDefinition { id = id, title = id, type = type, target = target };
+
+        public AchievementsView CreateAchievementsView(out TextMeshProUGUI listText)
+        {
+            GameObject root = Track(new GameObject("AchievementsView"));
+            AchievementsView view = root.AddComponent<AchievementsView>();
+            listText = CreateChild<TextMeshProUGUI>(root, "List");
+            SerializedObject so = new SerializedObject(view);
+            so.FindProperty("listText").objectReferenceValue = listText;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return view;
+        }
+
         public TestBusinessView CreateBusinessView()
         {
             GameObject root = Track(new GameObject("BusinessView"));

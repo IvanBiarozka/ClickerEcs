@@ -15,6 +15,7 @@ namespace ClickToEarn.Services.Save
         public double earnedSinceReset;
         public long prestigePoints;
         public int prestigeResets;
+        public string[] completedAchievements;
         public string lastSaveTimeUtc;
     }
 }

@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using ClickToEarn.Components;
+using ClickToEarn.Data;
 using ClickToEarn.Services.Save;
 using ClickToEarn.Events;
 using Leopotam.EcsLite;
@@ -20,6 +22,9 @@ namespace ClickToEarn.Systems.Persistence
         private readonly EcsPoolInject<BankComponent> _bankPool = default;
         private readonly EcsPoolInject<PrestigeComponent> _prestigePool = default;
         private readonly EcsPoolInject<SaveGameEvent> _savePool = default;
+        private readonly EcsFilterInject<Inc<AchievementComponent>> _achievementFilter = default;
+        private readonly EcsPoolInject<AchievementComponent> _achievementPool = default;
+        private readonly EcsCustomInject<GameConfig> _config = default;
         private readonly EcsCustomInject<SaveService> _saveService = default;
 
         public void Run(IEcsSystems systems)
@@ -91,7 +96,22 @@ namespace ClickToEarn.Systems.Persistence
                 }
             }
 
+            data.completedAchievements = CompletedAchievementIds();
             return data;
+        }
+
+        private string[] CompletedAchievementIds()
+        {
+            List<string> ids = new List<string>();
+            foreach (int entity in _achievementFilter.Value)
+            {
+                ref AchievementComponent achievement = ref _achievementPool.Value.Get(entity);
+                if (achievement.isCompleted)
+                {
+                    ids.Add(_config.Value.Achievements[achievement.definitionIndex].id);
+                }
+            }
+            return ids.ToArray();
         }
     }
 }

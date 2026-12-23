@@ -23,6 +23,7 @@ namespace ClickToEarn.Infrastructure
             return systems
                 // Init
                 .Add(new InitGameStateSystem())
+                .Add(new InitAchievementsSystem())
                 .Add(new LoadGameSystem())
                 .Add(new OfflineIncomeSystem())
                 .Add(new InitViewsSystem())
@@ -36,6 +37,7 @@ namespace ClickToEarn.Infrastructure
                 .Add(new HireManagerSystem())
                 .Add(new ManagerSystem())
                 .Add(new PrestigeSystem())
+                .Add(new AchievementSystem())
                 // Persistence
                 .Add(new AutosaveSystem())
                 .Add(saveGameSystem)
@@ -44,10 +46,12 @@ namespace ClickToEarn.Infrastructure
                 .Add(new MoneyViewSystem())
                 .Add(new OfflineIncomeViewSystem())
                 .Add(new PrestigeViewSystem())
+                .Add(new AchievementsViewSystem())
                 // One-frame cleanup
                 .Add(new DelHereSystem<BusinessChangedEvent>())
                 .Add(new DelHereSystem<BalanceChangedEvent>())
-                .Add(new DelHereSystem<OfflineIncomeEarnedEvent>());
+                .Add(new DelHereSystem<OfflineIncomeEarnedEvent>())
+                .Add(new DelHereSystem<AchievementUnlockedEvent>());
         }
     }
 }
