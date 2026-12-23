@@ -22,14 +22,14 @@ Idle tycoon game in the spirit of AdVenture Capitalist, built on **Unity 6** wit
 | DI | [VContainer](https://github.com/hadashiA/VContainer) 1.19.0 — composition root |
 | ECS | [LeoECS Lite](https://github.com/Leopotam/ecslite) + [ecslite-di](https://github.com/Leopotam/ecslite-di) + [ecslite-unity-ugui](https://github.com/Leopotam/ecslite-unity-ugui) |
 | Scene → entity conversion | [UniLeo-Lite](https://github.com/voody2506/UniLeo-Lite) (embedded, patched for official ecslite) |
+| Tests | Unity Test Framework (NUnit) |
 
 All git dependencies are pinned (LeoECS by commit, VContainer by tag). LeoECS Lite is no longer maintained but stable; staying on it is a deliberate choice, see [Docs/Frameworks/LeoEcsLite.md](Docs/Frameworks/LeoEcsLite.md).
-| Tests | Unity Test Framework (NUnit) |
 
 ## Architecture
 
 ```
-GameLifetimeScope (VContainer) ─► SaveService, ITimeService, ApplicationEvents ─► EcsGame (entry point)
+GameLifetimeScope (VContainer) ─► GameConfig, SaveService, ITimeService, ApplicationEvents ─► EcsGame (entry point)
 
 Button click ─► Input systems ─► request event (unlock, level up, hire manager, prestige, daily reward)
                                               │
