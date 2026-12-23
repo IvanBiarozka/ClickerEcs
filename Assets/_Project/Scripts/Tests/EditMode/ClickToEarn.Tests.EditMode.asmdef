@@ -3,6 +3,7 @@
     "rootNamespace": "ClickToEarn.Tests",
     "references": [
         "ClickToEarn.Runtime",
+        "ClickToEarn.Editor",
         "Leopotam.EcsLite",
         "Leopotam.EcsLite.Di",
         "Unity.TextMeshPro",
