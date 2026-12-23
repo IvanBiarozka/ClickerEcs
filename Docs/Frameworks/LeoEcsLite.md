@@ -1,12 +1,13 @@
 # LeoECS Lite
 
 - **Репозиторий:** https://github.com/Leopotam/ecslite
-- **Пакет:** `"com.leopotam.ecslite": "https://github.com/Leopotam/ecslite.git"` в `Packages/manifest.json`
+- **Пакет:** `"com.leopotam.ecslite": "https://github.com/Leopotam/ecslite.git#d46f3b209ea163810823aeea7d2610d38ad6cdf8"` в `Packages/manifest.json` (закреплён по коммиту)
 - **Лицензия:** MIT-Red
 - **Требования:** C# 7.3+
 
 > ⚠️ **Статус:** автор прекратил поддержку. Библиотека считается стабильной, но в качестве замены рекомендует **EcsProto** (https://gitverse.ru/leopotam/ecsproto).
-> Сейчас пакет подключён без фиксации версии (берётся HEAD ветки) — стоит закрепить commit hash: `...ecslite.git#<hash>`.
+>
+> **Решение проекта:** остаёмся на LeoECS Lite. Он стабилен, известных багов нет, проект небольшой, а переход на EcsProto затронул бы все системы, тесты и UniLeo — без выигрыша для игры. Все пакеты LeoECS закреплены по хешу коммита, поэтому архивация репозиториев ничего не сломает. К вопросу вернуться, если понадобятся возможности EcsProto или пакеты перестанут скачиваться (тогда — встроить их в `Packages/`, как UniLeo).
 
 ## Основные понятия
 

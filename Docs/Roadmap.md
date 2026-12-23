@@ -49,7 +49,7 @@
 - ✅ Защита от повторной покупки уже купленного апгрейда и от повышения уровня сверх максимума на уровне логики (раньше держалось только на неактивных кнопках).
 - ✅ **Composition root на VContainer 1.19.0:** `GameLifetimeScope` регистрирует сервисы и запускает `EcsGame` как точку входа (`IStartable`/`ITickable`/`IDisposable`); внутри ECS остался `ecslite-di`. См. [Frameworks/VContainer.md](Frameworks/VContainer.md).
 - ✅ **`Systems/` разложены по подпапкам** `Input/`, `Gameplay/`, `Persistence/`, `View/`, `Common/`, namespace = папка.
-- 🔲 **Учесть статус зависимостей:** `ecslite`, `ecslite-di`, `ecslite-unity-ugui` больше не поддерживаются, автор рекомендует EcsProto. Зафиксировать версии зависимостей (commit hash в `manifest.json`) и описать решение в README; миграция на EcsProto — опционально.
+- ✅ **Зависимости закреплены:** `ecslite`, `ecslite-di`, `ecslite-unity-ugui` — по хешу коммита, VContainer — тегом, UniLeo — встроенная изменённая копия в `Packages/` (лишняя git-ссылка из манифеста убрана). Решение остаться на LeoECS Lite и не переходить на EcsProto описано в [Frameworks/LeoEcsLite.md](Frameworks/LeoEcsLite.md).
 - ✅ Из `Main.unity` убраны 9 устаревших переопределений префаба (`moneyView`, `IsAvailable`, цены и проценты); объект корня композиции переименован в `GameLifetimeScope`.
 - ✅ Скрипт сборки `Tools → Build → Development (macOS)` (`ClickToEarn.Build.BuildScript`).
 

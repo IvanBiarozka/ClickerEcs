@@ -1,13 +1,15 @@
 # UniLeo-Lite
 
 - **Репозиторий:** https://github.com/voody2506/UniLeo-Lite
-- **Пакет:** `"com.voody.unileo.lite": "https://github.com/voody2506/UniLeo-Lite.git"`
+- **Пакет:** встроенный (embedded) — изменённая копия лежит в `Packages/com.voody.unileo.lite/` и закоммичена в репозиторий; в `manifest.json` его нет.
 - **Namespace:** `Voody.UniLeo.Lite`
 - **Лицензия:** в README не указана — проверить перед публикацией коммерческой сборки.
 
 Конвертирует GameObject из сцены (и созданные в рантайме префабы) в ECS-сущности. Начальные значения компонентов задаются в инспекторе.
 
-> ⚠️ README требует **форк ядра** `"com.leopotam.ecslite": "https://github.com/voody2506/ecslite.git"`, а в проекте подключён оригинальный `Leopotam/ecslite`. Сейчас всё работает, но при обновлении пакетов возможна несовместимость — помнить об этом и закрепить версии обоих пакетов.
+> ⚠️ Оригинальный UniLeo-Lite требует **форк ядра** `voody2506/ecslite`: его системы используют `EcsSystems`, а в официальном `Leopotam/ecslite` интерфейсы систем принимают `IEcsSystems`.
+>
+> **В проекте используется встроенная изменённая копия** (`Packages/com.voody.unileo.lite/`, версия 1.1.1). Единственное отличие от оригинала — в `Runtime/World/Systems/WorldInitSystem.cs` параметры `PreInit`, `Run`, `Destroy` и `AddEntity` переведены с `EcsSystems` на `IEcsSystems`. Поэтому пакет работает с официальным ядром. Обновлять UniLeo только вручную, перенося эту правку.
 
 ## Компонент и провайдер
 
