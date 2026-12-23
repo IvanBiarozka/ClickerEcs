@@ -50,12 +50,19 @@ namespace ClickToEarn.Tests.EditMode
 
         protected void InitSystems(params IEcsSystem[] systems)
         {
-            Systems = new EcsSystems(World);
-            foreach (IEcsSystem system in systems)
+            InitSystems(ecsSystems =>
             {
-                Systems.Add(system);
-            }
+                foreach (IEcsSystem system in systems)
+                {
+                    ecsSystems.Add(system);
+                }
+            });
+        }
 
+        protected void InitSystems(Action<IEcsSystems> addSystems)
+        {
+            Systems = new EcsSystems(World);
+            addSystems(Systems);
             Systems.Inject(SaveService, TimeService).Init();
         }
 

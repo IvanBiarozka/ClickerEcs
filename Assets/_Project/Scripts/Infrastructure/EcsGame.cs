@@ -1,12 +1,7 @@
 using System;
-using ClickToEarn.Events;
 using ClickToEarn.Services.Save;
 using ClickToEarn.Services.Timing;
-using ClickToEarn.Systems.Common;
-using ClickToEarn.Systems.Gameplay;
-using ClickToEarn.Systems.Input;
 using ClickToEarn.Systems.Persistence;
-using ClickToEarn.Systems.View;
 using Leopotam.EcsLite;
 using Leopotam.EcsLite.Di;
 using Leopotam.EcsLite.Unity.Ugui;
@@ -48,8 +43,9 @@ namespace ClickToEarn.Infrastructure
             _world = new EcsWorld();
             _systems = new EcsSystems(_world);
 
+            _saveGameSystem = new SaveGameSystem();
             _systems.ConvertScene();
-            AddSystems();
+            _systems.AddGameSystems(_saveGameSystem);
             _systems.Inject(_saveService, _timeService);
             _systems.InjectUgui(_uguiEmitter);
             _systems.Init();
@@ -77,33 +73,5 @@ namespace ClickToEarn.Infrastructure
         }
 
         private void OnPaused() => _saveGameSystem?.SaveProgress();
-
-        /// <summary>
-        /// Order matters: init (load → initial render → input), gameplay, persistence,
-        /// view, then one-frame event cleanup. See Docs/ProjectStructure.md.
-        /// </summary>
-        private void AddSystems()
-        {
-            _saveGameSystem = new SaveGameSystem();
-
-            _systems
-                // Init
-                .Add(new LoadGameSystem())
-                .Add(new InitViewsSystem())
-                .Add(new BusinessInputSystem())
-                // Gameplay
-                .Add(new RevenueSystem())
-                .Add(new UnlockBusinessSystem())
-                .Add(new ImproveBusinessSystem())
-                .Add(new LevelUpBusinessSystem())
-                // Persistence
-                .Add(_saveGameSystem)
-                // View
-                .Add(new BusinessViewSystem())
-                .Add(new MoneyViewSystem())
-                // One-frame cleanup
-                .Add(new DelHereSystem<BusinessChangedEvent>())
-                .Add(new DelHereSystem<BalanceChangedEvent>());
-        }
     }
 }

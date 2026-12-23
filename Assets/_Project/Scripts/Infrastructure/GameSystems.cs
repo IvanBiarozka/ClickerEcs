@@ -1,0 +1,43 @@
+using ClickToEarn.Events;
+using ClickToEarn.Systems.Common;
+using ClickToEarn.Systems.Gameplay;
+using ClickToEarn.Systems.Input;
+using ClickToEarn.Systems.Persistence;
+using ClickToEarn.Systems.View;
+using Leopotam.EcsLite;
+
+namespace ClickToEarn.Infrastructure
+{
+    /// <summary>
+    /// The game's system pipeline in execution order. Shared by <see cref="EcsGame"/>
+    /// and tests, so tests run exactly the production order.
+    /// </summary>
+    public static class GameSystems
+    {
+        /// <summary>
+        /// Order matters: init (load → initial render → input), gameplay, persistence,
+        /// view, then one-frame event cleanup. See Docs/ProjectStructure.md.
+        /// </summary>
+        public static IEcsSystems AddGameSystems(this IEcsSystems systems, SaveGameSystem saveGameSystem)
+        {
+            return systems
+                // Init
+                .Add(new LoadGameSystem())
+                .Add(new InitViewsSystem())
+                .Add(new BusinessInputSystem())
+                // Gameplay
+                .Add(new RevenueSystem())
+                .Add(new UnlockBusinessSystem())
+                .Add(new ImproveBusinessSystem())
+                .Add(new LevelUpBusinessSystem())
+                // Persistence
+                .Add(saveGameSystem)
+                // View
+                .Add(new BusinessViewSystem())
+                .Add(new MoneyViewSystem())
+                // One-frame cleanup
+                .Add(new DelHereSystem<BusinessChangedEvent>())
+                .Add(new DelHereSystem<BalanceChangedEvent>());
+        }
+    }
+}

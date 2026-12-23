@@ -26,6 +26,10 @@ namespace ClickToEarn.Infrastructure
                 .As<IApplicationEvents>();
 
             builder.RegisterEntryPoint<EcsGame>();
+
+#if DEVELOPMENT_BUILD && !UNITY_EDITOR
+            builder.RegisterEntryPoint<FrameAllocationMonitor>();
+#endif
         }
     }
 }
