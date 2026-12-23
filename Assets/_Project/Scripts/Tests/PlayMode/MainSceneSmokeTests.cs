@@ -48,7 +48,7 @@ namespace ClickToEarn.Tests.PlayMode
 #else
             Assert.Ignore("Main scene smoke tests run in the Editor only.");
 #endif
-            // Let EcsEntryPoint.Start build the world and the first Run render the views.
+            // Let EcsGame.Start (VContainer entry point) build the world and the first Run render the views.
             yield return null;
             yield return null;
         }
@@ -58,11 +58,11 @@ namespace ClickToEarn.Tests.PlayMode
         {
             Time.timeScale = 1f;
 
-            // Destroy the world now, so its final save lands before we restore the real file.
-            EcsEntryPoint entryPoint = Object.FindAnyObjectByType<EcsEntryPoint>();
-            if (entryPoint != null)
+            // Destroying the scope disposes EcsGame, so its final save lands before we restore the real file.
+            GameLifetimeScope scope = Object.FindAnyObjectByType<GameLifetimeScope>();
+            if (scope != null)
             {
-                Object.Destroy(entryPoint.gameObject);
+                Object.Destroy(scope.gameObject);
             }
             yield return null;
 

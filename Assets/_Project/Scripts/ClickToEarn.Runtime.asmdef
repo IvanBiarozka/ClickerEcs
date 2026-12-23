@@ -5,6 +5,7 @@
         "Leopotam.EcsLite",
         "Leopotam.EcsLite.Di",
         "Leopotam.EcsLite.Unity.Ugui",
+        "VContainer",
         "Unity.TextMeshPro",
         "UnityEngine.UI"
     ],

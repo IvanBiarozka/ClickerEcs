@@ -1,0 +1,31 @@
+using ClickToEarn.Services.Save;
+using ClickToEarn.Services.Timing;
+using Leopotam.EcsLite.Unity.Ugui;
+using UnityEngine;
+using VContainer;
+using VContainer.Unity;
+
+namespace ClickToEarn.Infrastructure
+{
+    /// <summary>
+    /// Composition root of the Main scene: registers app-level services and starts
+    /// <see cref="EcsGame"/> as an entry point. Inside the ECS world, systems still get
+    /// their dependencies through ecslite-di.
+    /// </summary>
+    public sealed class GameLifetimeScope : LifetimeScope
+    {
+        [SerializeField] private EcsUguiEmitter emitter;
+
+        protected override void Configure(IContainerBuilder builder)
+        {
+            builder.RegisterInstance(new SaveService());
+            builder.Register<ITimeService, UnityTimeService>(Lifetime.Singleton);
+            builder.RegisterComponent(emitter);
+            builder.RegisterComponentOnNewGameObject<ApplicationEvents>(Lifetime.Singleton, nameof(ApplicationEvents))
+                .UnderTransform(transform)
+                .As<IApplicationEvents>();
+
+            builder.RegisterEntryPoint<EcsGame>();
+        }
+    }
+}

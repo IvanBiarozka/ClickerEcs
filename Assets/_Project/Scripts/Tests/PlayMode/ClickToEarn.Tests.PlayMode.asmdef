@@ -3,6 +3,7 @@
     "rootNamespace": "ClickToEarn.Tests",
     "references": [
         "ClickToEarn.Runtime",
+        "VContainer",
         "Unity.TextMeshPro",
         "UnityEngine.UI",
         "UnityEngine.TestRunner",

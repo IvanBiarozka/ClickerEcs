@@ -7,7 +7,7 @@ namespace ClickToEarn.Services.Save
     /// <summary>
     /// File-I/O wrapper that serialize/deserialize game state with Unity's
     /// built-in <see cref="JsonUtility"/>. Created once by the composition root
-    /// (<see cref="EcsEntryPoint"/>) and injected into the load/save systems
+    /// (<see cref="Infrastructure.GameLifetimeScope"/>) and injected into the load/save systems
     /// </summary>
     public class SaveService
     {
