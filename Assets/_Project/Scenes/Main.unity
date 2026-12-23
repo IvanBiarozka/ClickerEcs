@@ -477,6 +477,7 @@ MonoBehaviour:
   autoRun: 1
   autoInjectGameObjects: []
   emitter: {fileID: 928617803}
+  gameConfig: {fileID: 11400000, guid: 98ba207c02d104c6999faacc1e6baad2, type: 2}
 --- !u!1 &928617798
 GameObject:
   m_ObjectHideFlags: 0

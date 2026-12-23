@@ -49,6 +49,28 @@ namespace ClickToEarn.Tests.EditMode
             return data;
         }
 
+        /// <summary>Game config with defaults; tweak via <see cref="SetConfigValue"/>.</summary>
+        public GameConfig CreateGameConfig()
+        {
+            GameConfig config = ScriptableObject.CreateInstance<GameConfig>();
+            _created.Add(config);
+            return config;
+        }
+
+        /// <summary>Sets an auto-property backed config value, e.g. <c>SetConfigValue(config, nameof(GameConfig.AutosaveIntervalSeconds), 10f)</c>.</summary>
+        public static void SetConfigValue(Object target, string propertyName, float value)
+        {
+            SerializedObject so = new SerializedObject(target);
+            SerializedProperty property = so.FindProperty(BackingField(propertyName));
+            if (property.propertyType == SerializedPropertyType.Integer)
+                property.intValue = (int)value;
+            else if (property.numericType == SerializedPropertyNumericType.Double)
+                property.doubleValue = value;
+            else
+                property.floatValue = value;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
         public TestBusinessView CreateBusinessView()
         {
             GameObject root = Track(new GameObject("BusinessView"));

@@ -1,0 +1,16 @@
+using UnityEngine;
+
+namespace ClickToEarn.Data
+{
+    /// <summary>
+    /// Game-wide tuning (one asset: Data/GameConfig.asset). Registered in VContainer by
+    /// <see cref="Infrastructure.GameLifetimeScope"/> and passed to systems via ecslite-di.
+    /// </summary>
+    [CreateAssetMenu(fileName = "GameConfig", menuName = "Scriptable Objects/Game Config")]
+    public class GameConfig : ScriptableObject
+    {
+        [Header("Saving")]
+        [Tooltip("Progress is saved at least this often, in addition to saves after purchases and on pause.")]
+        [field:SerializeField] [Min(1f)] public float AutosaveIntervalSeconds {get; private set;} = 30f;
+    }
+}

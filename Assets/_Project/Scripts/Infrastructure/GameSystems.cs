@@ -31,6 +31,7 @@ namespace ClickToEarn.Infrastructure
                 .Add(new ImproveBusinessSystem())
                 .Add(new LevelUpBusinessSystem())
                 // Persistence
+                .Add(new AutosaveSystem())
                 .Add(saveGameSystem)
                 // View
                 .Add(new BusinessViewSystem())

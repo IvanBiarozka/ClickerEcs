@@ -21,6 +21,7 @@ namespace ClickToEarn.Tests.EditMode
         protected EcsSystems Systems;
         protected SaveService SaveService;
         protected FakeTimeService TimeService;
+        protected GameConfig Config;
         protected TestObjects Objects;
         protected string SaveDirectory;
 
@@ -30,6 +31,7 @@ namespace ClickToEarn.Tests.EditMode
             World = new EcsWorld();
             Objects = new TestObjects();
             TimeService = new FakeTimeService();
+            Config = Objects.CreateGameConfig();
             SaveDirectory = Path.Combine(Path.GetTempPath(), "ClickToEarnTests_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(SaveDirectory);
             SaveService = new SaveService(SaveDirectory);
@@ -63,7 +65,7 @@ namespace ClickToEarn.Tests.EditMode
         {
             Systems = new EcsSystems(World);
             addSystems(Systems);
-            Systems.Inject(SaveService, TimeService).Init();
+            Systems.Inject(Config, SaveService, TimeService).Init();
         }
 
         protected int CreateBank(double balance)
