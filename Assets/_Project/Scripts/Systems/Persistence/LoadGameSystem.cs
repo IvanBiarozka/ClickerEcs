@@ -96,6 +96,7 @@ namespace ClickToEarn.Systems.Persistence
             revenue.isAvailable = data.isAvailable;
             revenue.isSmallImproved = data.isSmallImproved;
             revenue.isHugeImproved = data.isHugeImproved;
+            revenue.hasManager = data.hasManager;
         }
 
         private static bool HasIds(GameSaveData save)

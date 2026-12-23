@@ -27,6 +27,8 @@ namespace ClickToEarn.Tests.EditMode
             double priceGrowth = 2,
             double smallImprovementPrice = 50,
             double hugeImprovementPrice = 100,
+            double managerPrice = 100,
+            string displayName = "Test Business",
             float smallImprovementPercent = 50f,
             float hugeImprovementPercent = 100f)
         {
@@ -42,6 +44,8 @@ namespace ClickToEarn.Tests.EditMode
             SetDouble(so, BackingField(nameof(BusinessDataContainer.PriceGrowth)), priceGrowth);
             SetDouble(so, BackingField(nameof(BusinessDataContainer.SmallImprovementPrice)), smallImprovementPrice);
             SetDouble(so, BackingField(nameof(BusinessDataContainer.HugeImprovementPrice)), hugeImprovementPrice);
+            SetDouble(so, BackingField(nameof(BusinessDataContainer.ManagerPrice)), managerPrice);
+            so.FindProperty(BackingField(nameof(BusinessDataContainer.DisplayName))).stringValue = displayName;
             SetFloat(so, BackingField(nameof(BusinessDataContainer.SmallImprovementPercent)), smallImprovementPercent);
             SetFloat(so, BackingField(nameof(BusinessDataContainer.HugeImprovementPercent)), hugeImprovementPercent);
             so.ApplyModifiedPropertiesWithoutUndo();
@@ -83,6 +87,9 @@ namespace ClickToEarn.Tests.EditMode
                 HugeImprovementButton = CreateChild<Button>(root, "HugeImprove"),
                 UnlockButton = CreateChild<Button>(root, "Unlock"),
                 LvlUpButton = CreateChild<Button>(root, "LvlUp"),
+                HireManagerButton = CreateChild<Button>(root, "HireManager"),
+                TitleText = CreateChild<TextMeshProUGUI>(root, "TitleText"),
+                ManagerText = CreateChild<TextMeshProUGUI>(root, "ManagerText"),
                 LockPanel = CreateChild<RectTransform>(root, "LockPanel").gameObject,
                 RevenueText = CreateChild<TextMeshProUGUI>(root, "RevenueText"),
                 LevelText = CreateChild<TextMeshProUGUI>(root, "LevelText"),
@@ -95,6 +102,9 @@ namespace ClickToEarn.Tests.EditMode
             so.FindProperty(BackingField(nameof(BusinessView.hugeImprovementButton))).objectReferenceValue = result.HugeImprovementButton;
             so.FindProperty(BackingField(nameof(BusinessView.unlockButton))).objectReferenceValue = result.UnlockButton;
             so.FindProperty(BackingField(nameof(BusinessView.lvlUpButton))).objectReferenceValue = result.LvlUpButton;
+            so.FindProperty(BackingField(nameof(BusinessView.HireManagerButton))).objectReferenceValue = result.HireManagerButton;
+            so.FindProperty("titleText").objectReferenceValue = result.TitleText;
+            so.FindProperty("managerText").objectReferenceValue = result.ManagerText;
             so.FindProperty("lockPanel").objectReferenceValue = result.LockPanel;
             so.FindProperty("revenueText").objectReferenceValue = result.RevenueText;
             so.FindProperty("levelText").objectReferenceValue = result.LevelText;
@@ -181,6 +191,9 @@ namespace ClickToEarn.Tests.EditMode
         public Button HugeImprovementButton;
         public Button UnlockButton;
         public Button LvlUpButton;
+        public Button HireManagerButton;
+        public TextMeshProUGUI TitleText;
+        public TextMeshProUGUI ManagerText;
         public GameObject LockPanel;
         public TextMeshProUGUI RevenueText;
         public TextMeshProUGUI LevelText;

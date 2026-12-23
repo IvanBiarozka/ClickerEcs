@@ -13,11 +13,13 @@ MonoBehaviour:
   m_Name: BusinessData2
   m_EditorClassIdentifier: Assembly-CSharp::ClickToEarn.Data.BusinessDataContainer
   <Id>k__BackingField: ed9fe06ca03b54422908cf8fa5b0bc8e
+  <DisplayName>k__BackingField: Coffee Shop
   <RevenuePerSecond>k__BackingField: 2
   <MaxLevel>k__BackingField: 6
   <PriceToOpen>k__BackingField: 30
   <PriceGrowth>k__BackingField: 1.15
   <SmallImprovementPrice>k__BackingField: 50
   <HugeImprovementPrice>k__BackingField: 100
+  <ManagerPrice>k__BackingField: 150
   <SmallImprovementPercent>k__BackingField: 50
   <HugeImprovementPercent>k__BackingField: 100

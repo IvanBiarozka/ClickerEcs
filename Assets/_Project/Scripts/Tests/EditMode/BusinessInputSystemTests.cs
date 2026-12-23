@@ -17,8 +17,10 @@ namespace ClickToEarn.Tests.EditMode
             view.UnlockButton.onClick.Invoke();
             view.SmallImprovementButton.onClick.Invoke();
             view.HugeImprovementButton.onClick.Invoke();
+            view.HireManagerButton.onClick.Invoke();
 
             Assert.That(Has<LevelUpBusinessEvent>(business), Is.True);
+            Assert.That(Has<HireManagerEvent>(business), Is.True);
             Assert.That(Has<UnlockBusinessEvent>(business), Is.True);
             Assert.That(Has<SmallImproveBusinessEvent>(business), Is.True);
             Assert.That(Has<HugeImproveBusinessEvent>(business), Is.True);

@@ -15,6 +15,7 @@ namespace ClickToEarn.Components
         public bool isAvailable;
         public bool isSmallImproved;
         public bool isHugeImproved;
+        public bool hasManager;
 
         public double TotalRevenuePerSecond =>
             EconomyFormulas.RevenuePerSecond(businessDataContainer.RevenuePerSecond, level,

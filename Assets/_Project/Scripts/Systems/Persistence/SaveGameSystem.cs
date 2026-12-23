@@ -71,7 +71,8 @@ namespace ClickToEarn.Systems.Persistence
                     level = revenue.level,
                     isAvailable = revenue.isAvailable,
                     isSmallImproved = revenue.isSmallImproved,
-                    isHugeImproved = revenue.isHugeImproved
+                    isHugeImproved = revenue.isHugeImproved,
+                    hasManager = revenue.hasManager
                 };
             }
 

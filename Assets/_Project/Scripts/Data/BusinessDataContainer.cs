@@ -12,6 +12,7 @@ namespace ClickToEarn.Data
         [Header("Identity")]
         [Tooltip("Save key. Generated automatically from the asset GUID, cannot be edited.")]
         [field:SerializeField] [field:ReadOnly] public string Id {get; private set;}
+        [field:SerializeField] public string DisplayName {get; private set;}
 
         [Header("Basic data")]
         [field:SerializeField] [Min(0f)] public double RevenuePerSecond {get; private set;}
@@ -23,6 +24,8 @@ namespace ClickToEarn.Data
         [field:SerializeField] [Min(1f)] public double PriceGrowth {get; private set;} = 1.15;
         [field:SerializeField] [Min(0f)] public double SmallImprovementPrice {get; private set;}
         [field:SerializeField] [Min(0f)] public double HugeImprovementPrice {get; private set;}
+        [Tooltip("A hired manager buys level ups automatically whenever the bank can afford them.")]
+        [field:SerializeField] [Min(0f)] public double ManagerPrice {get; private set;}
 
         [Header("Improve percent")]
         [field:SerializeField] [Min(0f)] public float SmallImprovementPercent {get; private set;}

@@ -25,6 +25,7 @@ namespace ClickToEarn.Systems.View
                 BusinessView view = _viewPool.Value.Get(entity).view;
                 BusinessDataContainer data = revenue.businessDataContainer;
 
+                view.SetTitle(data.DisplayName);
                 view.SetUnlockPrice(data.PriceToOpen);
                 view.SetSmallImprovePrice(data.SmallImprovementPrice);
                 view.SetHugeImprovePrice(data.HugeImprovementPrice);
@@ -37,6 +38,7 @@ namespace ClickToEarn.Systems.View
                 view.SetSmallImprovementBought(revenue.isSmallImproved);
                 view.SetHugeImprovementBought(revenue.isHugeImproved);
                 view.SetLevelUpAvailable(!revenue.IsMaxLevel);
+                view.SetManager(revenue.hasManager, data.ManagerPrice, revenue.isAvailable);
             }
         }
     }

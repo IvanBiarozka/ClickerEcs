@@ -33,6 +33,7 @@ namespace ClickToEarn.Tests.EditMode
             int first = CreateBusiness(Objects.CreateBusinessData(id: "coffee"), isAvailable: true, level: 3);
             CreateBusiness(Objects.CreateBusinessData(id: "bakery"), isAvailable: false, level: 1);
             Get<RevenueComponent>(first).isSmallImproved = true;
+            Get<RevenueComponent>(first).hasManager = true;
             InitSystems(new SaveGameSystem());
             AddEvent<SaveGameEvent>(first);
 
@@ -47,6 +48,7 @@ namespace ClickToEarn.Tests.EditMode
             Assert.That(save.businesses[0].level, Is.EqualTo(3));
             Assert.That(save.businesses[0].isAvailable, Is.True);
             Assert.That(save.businesses[0].isSmallImproved, Is.True);
+            Assert.That(save.businesses[0].hasManager, Is.True);
             Assert.That(save.businesses[1].isAvailable, Is.False);
             Assert.That(Has<SaveGameEvent>(first), Is.False);
         }
@@ -73,7 +75,7 @@ namespace ClickToEarn.Tests.EditMode
                 businesses = new[]
                 {
                     new BusinessSaveData { id = "bakery", level = 2, isAvailable = true },
-                    new BusinessSaveData { id = "coffee", level = 4, isAvailable = true, isSmallImproved = true }
+                    new BusinessSaveData { id = "coffee", level = 4, isAvailable = true, isSmallImproved = true, hasManager = true }
                 }
             });
             CreateBank(0f);
@@ -84,6 +86,7 @@ namespace ClickToEarn.Tests.EditMode
 
             Assert.That(Get<RevenueComponent>(coffee).level, Is.EqualTo(4));
             Assert.That(Get<RevenueComponent>(coffee).isSmallImproved, Is.True);
+            Assert.That(Get<RevenueComponent>(coffee).hasManager, Is.True);
             Assert.That(Get<RevenueComponent>(bakery).level, Is.EqualTo(2));
             Assert.That(Get<RevenueComponent>(bakery).isSmallImproved, Is.False);
         }
