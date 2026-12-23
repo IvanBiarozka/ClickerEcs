@@ -1,4 +1,5 @@
 using System.IO;
+using System.Linq;
 using ClickToEarn.Services.Save;
 using UnityEditor;
 using UnityEngine;
@@ -7,26 +8,26 @@ namespace ClickToEarn.Tools
 {
     public static class SaveFileCleaner
     {
-        private static string FilePath => Path.Combine(
-            Application.persistentDataPath, SaveService.FileName);
-
         [MenuItem("Tools/Save/Clear Save File")]
         public static void ClearSaveFile()
         {
-            string path = FilePath;
+            string[] existing = SaveService.AllFileNames
+                .Select(name => Path.Combine(Application.persistentDataPath, name))
+                .Where(File.Exists)
+                .ToArray();
 
-            if (!File.Exists(path))
+            if (existing.Length == 0)
             {
                 EditorUtility.DisplayDialog(
                     "Save File Cleaner",
-                    $"No save file found.\n\n{path}",
+                    $"No save files found.\n\n{Application.persistentDataPath}",
                     "OK");
                 return;
             }
 
             bool confirmed = EditorUtility.DisplayDialog(
                 "Save File Cleaner",
-                $"Delete save file?\n\n{path}",
+                $"Delete save files (including backup)?\n\n{string.Join("\n", existing)}",
                 "Delete", "Cancel");
 
             if (!confirmed)
@@ -34,11 +35,13 @@ namespace ClickToEarn.Tools
                 return;
             }
 
-            File.Delete(path);
-            AssetDatabase.Refresh();
+            foreach (string path in existing)
+            {
+                File.Delete(path);
+            }
             EditorUtility.DisplayDialog(
                 "Save File Cleaner",
-                "Save file deleted.",
+                "Save files deleted.",
                 "OK");
         }
     }

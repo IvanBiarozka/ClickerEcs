@@ -70,9 +70,78 @@ namespace ClickToEarn.Tests.EditMode
         public void Load_CorruptJson_ReturnsNull()
         {
             File.WriteAllText(FilePath, "{ not json");
-            LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex(@"\[SaveService\]"));
+            LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex(@"\[SaveService\] Failed to read"));
 
             Assert.That(_service.Load(), Is.Null);
+        }
+
+        private string PathOf(string fileName) => Path.Combine(_directory, fileName);
+
+        private static GameSaveData SaveWithBalance(double balance) =>
+            new GameSaveData { bankBalance = balance, businesses = Array.Empty<BusinessSaveData>() };
+
+        [Test]
+        public void Save_ReplacesMainKeepsPreviousAsBackupAndLeavesNoTemp()
+        {
+            _service.Save(SaveWithBalance(1));
+            _service.Save(SaveWithBalance(2));
+
+            Assert.That(_service.Load().bankBalance, Is.EqualTo(2));
+            Assert.That(File.Exists(PathOf(SaveService.TempFileName)), Is.False);
+            Assert.That(JsonUtility.FromJson<GameSaveData>(File.ReadAllText(PathOf(SaveService.BackupFileName))).bankBalance,
+                Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Load_CorruptMain_FallsBackToBackup()
+        {
+            _service.Save(SaveWithBalance(1));
+            _service.Save(SaveWithBalance(2));
+            File.WriteAllText(FilePath, "{ broken");
+            LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex(@"Failed to read save\.json"));
+            LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex(@"loaded save\.json\.bak"));
+
+            Assert.That(_service.Load().bankBalance, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void Load_CrashBetweenDeleteAndMove_LoadsTempFile()
+        {
+            File.WriteAllText(PathOf(SaveService.TempFileName), JsonUtility.ToJson(SaveWithBalance(5)));
+            File.WriteAllText(PathOf(SaveService.BackupFileName), JsonUtility.ToJson(SaveWithBalance(4)));
+            LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex(@"loaded save\.json\.tmp"));
+
+            Assert.That(_service.Load().bankBalance, Is.EqualTo(5));
+        }
+
+        [Test]
+        public void Save_StampsCurrentVersion()
+        {
+            _service.Save(SaveWithBalance(0));
+
+            Assert.That(_service.Load().version, Is.EqualTo(SaveMigrations.CurrentVersion));
+        }
+
+        [Test]
+        public void Load_UnversionedSave_IsMigratedToCurrentVersion()
+        {
+            File.WriteAllText(FilePath, "{ \"bankBalance\": 3, \"businesses\": [ { \"level\": 2 } ] }");
+
+            GameSaveData loaded = _service.Load();
+
+            Assert.That(loaded.version, Is.EqualTo(SaveMigrations.CurrentVersion));
+            Assert.That(loaded.completedAchievements, Is.Not.Null);
+            Assert.That(loaded.businesses[0].id, Is.Not.Null);
+            Assert.That(loaded.businesses[0].level, Is.EqualTo(2));
+        }
+
+        [Test]
+        public void Load_NewerVersion_LoadsWithWarning()
+        {
+            File.WriteAllText(FilePath, $"{{ \"version\": {SaveMigrations.CurrentVersion + 1}, \"bankBalance\": 7, \"businesses\": [] }}");
+            LogAssert.Expect(LogType.Warning, new System.Text.RegularExpressions.Regex(@"newer than"));
+
+            Assert.That(_service.Load().bankBalance, Is.EqualTo(7));
         }
 
         [Test]
