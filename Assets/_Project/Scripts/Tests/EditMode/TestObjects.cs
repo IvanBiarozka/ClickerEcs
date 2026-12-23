@@ -1,0 +1,142 @@
+using System.Collections.Generic;
+using ClickToEarn.Data;
+using ClickToEarn.Views;
+using TMPro;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace ClickToEarn.Tests.EditMode
+{
+    /// <summary>
+    /// Builds configs and views with all serialized references wired, so systems that
+    /// talk to views directly can run in EditMode tests. Tracks everything it creates;
+    /// call <see cref="DestroyAll"/> in TearDown.
+    /// </summary>
+    public sealed class TestObjects
+    {
+        private readonly List<Object> _created = new List<Object>();
+        private int _nextBusinessId;
+
+        /// <param name="id">Save key; a unique one is generated when null.</param>
+        public BusinessDataContainer CreateBusinessData(
+            string id = null,
+            float revenuePerSecond = 1f,
+            int maxLevel = 10,
+            float priceToOpen = 10f,
+            float smallImprovementPrice = 50f,
+            float hugeImprovementPrice = 100f,
+            float smallImprovementPercent = 50f,
+            float hugeImprovementPercent = 100f)
+        {
+            BusinessDataContainer data = ScriptableObject.CreateInstance<BusinessDataContainer>();
+            _created.Add(data);
+
+            SerializedObject so = new SerializedObject(data);
+            so.FindProperty(BackingField(nameof(BusinessDataContainer.Id))).stringValue =
+                id ?? $"test_business_{_nextBusinessId++}";
+            SetFloat(so, BackingField(nameof(BusinessDataContainer.RevenuePerSecond)), revenuePerSecond);
+            so.FindProperty(BackingField(nameof(BusinessDataContainer.MaxLevel))).intValue = maxLevel;
+            SetFloat(so, BackingField(nameof(BusinessDataContainer.PriceToOpen)), priceToOpen);
+            SetFloat(so, BackingField(nameof(BusinessDataContainer.SmallImprovementPrice)), smallImprovementPrice);
+            SetFloat(so, BackingField(nameof(BusinessDataContainer.HugeImprovementPrice)), hugeImprovementPrice);
+            SetFloat(so, BackingField(nameof(BusinessDataContainer.SmallImprovementPercent)), smallImprovementPercent);
+            SetFloat(so, BackingField(nameof(BusinessDataContainer.HugeImprovementPercent)), hugeImprovementPercent);
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            return data;
+        }
+
+        public TestBusinessView CreateBusinessView()
+        {
+            GameObject root = Track(new GameObject("BusinessView"));
+            BusinessView view = root.AddComponent<BusinessView>();
+
+            TestBusinessView result = new TestBusinessView
+            {
+                View = view,
+                SmallImprovementButton = CreateChild<Button>(root, "SmallImprove"),
+                HugeImprovementButton = CreateChild<Button>(root, "HugeImprove"),
+                UnlockButton = CreateChild<Button>(root, "Unlock"),
+                LvlUpButton = CreateChild<Button>(root, "LvlUp"),
+                LockPanel = CreateChild<RectTransform>(root, "LockPanel").gameObject,
+                RevenueText = CreateChild<TextMeshProUGUI>(root, "RevenueText"),
+                LevelText = CreateChild<TextMeshProUGUI>(root, "LevelText"),
+                LvlUpText = CreateChild<TextMeshProUGUI>(root, "LvlUpText"),
+                LvlSlider = CreateChild<Slider>(root, "LvlSlider")
+            };
+
+            SerializedObject so = new SerializedObject(view);
+            so.FindProperty(BackingField(nameof(BusinessView.smallImprovementButton))).objectReferenceValue = result.SmallImprovementButton;
+            so.FindProperty(BackingField(nameof(BusinessView.hugeImprovementButton))).objectReferenceValue = result.HugeImprovementButton;
+            so.FindProperty(BackingField(nameof(BusinessView.unlockButton))).objectReferenceValue = result.UnlockButton;
+            so.FindProperty(BackingField(nameof(BusinessView.lvlUpButton))).objectReferenceValue = result.LvlUpButton;
+            so.FindProperty("lockPanel").objectReferenceValue = result.LockPanel;
+            so.FindProperty("revenueText").objectReferenceValue = result.RevenueText;
+            so.FindProperty("levelText").objectReferenceValue = result.LevelText;
+            so.FindProperty("smallImproveText").objectReferenceValue = CreateChild<TextMeshProUGUI>(root, "SmallImproveText");
+            so.FindProperty("hugeImproveText").objectReferenceValue = CreateChild<TextMeshProUGUI>(root, "HugeImproveText");
+            so.FindProperty("unlockText").objectReferenceValue = CreateChild<TextMeshProUGUI>(root, "UnlockText");
+            so.FindProperty("lvlUpText").objectReferenceValue = result.LvlUpText;
+            so.FindProperty("lvlSlider").objectReferenceValue = result.LvlSlider;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            return result;
+        }
+
+        public MoneyView CreateMoneyView()
+        {
+            GameObject go = Track(new GameObject("MoneyView"));
+            MoneyView view = go.AddComponent<MoneyView>();
+
+            SerializedObject so = new SerializedObject(view);
+            so.FindProperty("_moneyText").objectReferenceValue = go.GetComponent<TextMeshProUGUI>();
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            return view;
+        }
+
+        public void DestroyAll()
+        {
+            foreach (Object obj in _created)
+            {
+                if (obj != null)
+                    Object.DestroyImmediate(obj);
+            }
+
+            _created.Clear();
+        }
+
+        private T CreateChild<T>(GameObject parent, string name) where T : Component
+        {
+            GameObject child = new GameObject(name, typeof(RectTransform));
+            child.transform.SetParent(parent.transform, false);
+            return child.GetComponent<T>() ?? child.AddComponent<T>();
+        }
+
+        private GameObject Track(GameObject go)
+        {
+            _created.Add(go);
+            return go;
+        }
+
+        private static void SetFloat(SerializedObject so, string path, float value) =>
+            so.FindProperty(path).floatValue = value;
+
+        private static string BackingField(string propertyName) => $"<{propertyName}>k__BackingField";
+    }
+
+    public sealed class TestBusinessView
+    {
+        public BusinessView View;
+        public Button SmallImprovementButton;
+        public Button HugeImprovementButton;
+        public Button UnlockButton;
+        public Button LvlUpButton;
+        public GameObject LockPanel;
+        public TextMeshProUGUI RevenueText;
+        public TextMeshProUGUI LevelText;
+        public TextMeshProUGUI LvlUpText;
+        public Slider LvlSlider;
+    }
+}

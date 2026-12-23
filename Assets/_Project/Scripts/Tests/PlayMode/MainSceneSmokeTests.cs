@@ -1,0 +1,124 @@
+using System.Collections;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using ClickToEarn.Infrastructure;
+using ClickToEarn.Services.Save;
+using ClickToEarn.Views;
+using NUnit.Framework;
+using TMPro;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using UnityEngine.TestTools;
+#if UNITY_EDITOR
+using UnityEditor.SceneManagement;
+#endif
+
+namespace ClickToEarn.Tests.PlayMode
+{
+    /// <summary>
+    /// Boots the real Main scene from a fresh save and drives it through the UI.
+    /// The developer's own save file is moved aside for the test and restored after.
+    /// Any error logged by the game fails the test (Unity Test Framework default).
+    /// </summary>
+    public class MainSceneSmokeTests
+    {
+        private const string ScenePath = "Assets/_Project/Scenes/Main.unity";
+        private const float MaxWaitRealtimeSeconds = 10f;
+
+        private string _savePath;
+        private string _backupPath;
+
+        [UnitySetUp]
+        public IEnumerator SetUp()
+        {
+            _savePath = Path.Combine(Application.persistentDataPath, SaveService.FileName);
+            _backupPath = _savePath + ".playmode-test-backup";
+
+            // A leftover backup means a previous run crashed: it holds the real save, keep it.
+            if (File.Exists(_savePath) && !File.Exists(_backupPath))
+            {
+                File.Move(_savePath, _backupPath);
+            }
+            File.Delete(_savePath);
+
+#if UNITY_EDITOR
+            yield return EditorSceneManager.LoadSceneAsyncInPlayMode(
+                ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+#else
+            Assert.Ignore("Main scene smoke tests run in the Editor only.");
+#endif
+            // Let EcsGame.Start (VContainer entry point) build the world and the first Run render the views.
+            yield return null;
+            yield return null;
+        }
+
+        [UnityTearDown]
+        public IEnumerator TearDown()
+        {
+            Time.timeScale = 1f;
+
+            // Destroying the scope disposes EcsGame, so its final save lands before we restore the real file.
+            GameLifetimeScope scope = Object.FindAnyObjectByType<GameLifetimeScope>();
+            if (scope != null)
+            {
+                Object.Destroy(scope.gameObject);
+            }
+            yield return null;
+
+            File.Delete(_savePath);
+            if (File.Exists(_backupPath))
+            {
+                File.Move(_backupPath, _savePath);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator FreshGame_UnlockedBusiness_EarnsMoney()
+        {
+            float before = ReadMoney();
+            Time.timeScale = 10f;
+
+            yield return new WaitForSecondsRealtime(0.5f);
+
+            Assert.That(ReadMoney(), Is.GreaterThan(before));
+        }
+
+        [UnityTest]
+        public IEnumerator LevelUpButton_WhenAffordable_SpendsMoneyAndSavesNewLevel()
+        {
+            BusinessView unlocked = Object.FindObjectsByType<BusinessView>(FindObjectsSortMode.None)
+                .FirstOrDefault(view => !view.unlockButton.interactable);
+            Assert.That(unlocked, Is.Not.Null, "Main scene should start with one unlocked business.");
+
+            // Enough for the first level up of any business in the current balance.
+            const float targetMoney = 60f;
+            Time.timeScale = 100f;
+            float deadline = Time.realtimeSinceStartup + MaxWaitRealtimeSeconds;
+            while (ReadMoney() < targetMoney && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+            }
+            Time.timeScale = 1f;
+            Assert.That(ReadMoney(), Is.GreaterThanOrEqualTo(targetMoney), "Did not earn enough money in time.");
+
+            float before = ReadMoney();
+            unlocked.lvlUpButton.onClick.Invoke();
+            yield return null;
+            yield return null;
+
+            Assert.That(ReadMoney(), Is.LessThan(before));
+            GameSaveData save = new SaveService().Load();
+            Assert.That(save, Is.Not.Null, "Level up should trigger a save.");
+            Assert.That(save.businesses.Any(b => b.isAvailable && b.level == 2), Is.True);
+            Assert.That(save.businesses.All(b => !string.IsNullOrEmpty(b.id)), Is.True);
+        }
+
+        private static float ReadMoney()
+        {
+            TextMeshProUGUI text = Object.FindAnyObjectByType<MoneyView>().GetComponent<TextMeshProUGUI>();
+            string value = text.text.Substring(text.text.IndexOf(':') + 1).Trim();
+            return float.Parse(value, CultureInfo.InvariantCulture);
+        }
+    }
+}

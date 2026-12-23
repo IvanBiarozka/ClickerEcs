@@ -226,6 +226,7 @@ GameObject:
   - component: {fileID: 397772601}
   - component: {fileID: 397772603}
   - component: {fileID: 397772602}
+  - component: {fileID: 397772604}
   m_Layer: 5
   m_Name: Money
   m_TagString: Untagged
@@ -399,7 +400,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ClickToEarn.ComponentProviders.BankComponentProvider
   value:
     bankBalance: 0
-    moneyView: {fileID: 397772600}
 --- !u!114 &397772603
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -414,6 +414,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Leopotam.EcsLite::Voody.UniLeo.Lite.ConvertToEntity
   convertMode: 0
   customWorld: 
+--- !u!114 &397772604
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 397772596}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f4612e3a1f63442ca8234ec3ecf5d75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: ClickToEarn.Runtime::ClickToEarn.ComponentProviders.MoneyViewComponentProvider
+  value:
+    view: {fileID: 397772600}
 --- !u!1 &841426247
 GameObject:
   m_ObjectHideFlags: 0
@@ -425,7 +439,7 @@ GameObject:
   - component: {fileID: 841426249}
   - component: {fileID: 841426250}
   m_Layer: 0
-  m_Name: EcsEntryPoint
+  m_Name: GameLifetimeScope
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -458,6 +472,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2114b661d1f9e4b38b7d98ea78d528d7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EcsStartUp
+  parentReference:
+    TypeName: 
+  autoRun: 1
+  autoInjectGameObjects: []
   emitter: {fileID: 928617803}
 --- !u!1 &928617798
 GameObject:
@@ -787,33 +805,13 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1452175864311913656, guid: e5a4fa1ae2ad14adb9b35b674176bc6e, type: 3}
-      propertyPath: value.IsAvailable
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1452175864311913656, guid: e5a4fa1ae2ad14adb9b35b674176bc6e, type: 3}
       propertyPath: value.isAvailable
       value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1452175864311913656, guid: e5a4fa1ae2ad14adb9b35b674176bc6e, type: 3}
-      propertyPath: value.hugeImprovementPrice
-      value: 50
       objectReference: {fileID: 0}
     - target: {fileID: 1452175864311913656, guid: e5a4fa1ae2ad14adb9b35b674176bc6e, type: 3}
       propertyPath: value.businessDataContainer
       value: 
       objectReference: {fileID: 11400000, guid: af487061693dd48128915ee9a57d48e4, type: 2}
-    - target: {fileID: 1452175864311913656, guid: e5a4fa1ae2ad14adb9b35b674176bc6e, type: 3}
-      propertyPath: value.smallImprovementPrice
-      value: 20
-      objectReference: {fileID: 0}
-    - target: {fileID: 1452175864311913656, guid: e5a4fa1ae2ad14adb9b35b674176bc6e, type: 3}
-      propertyPath: value.hugeImprovementPercent
-      value: 100
-      objectReference: {fileID: 0}
-    - target: {fileID: 1452175864311913656, guid: e5a4fa1ae2ad14adb9b35b674176bc6e, type: 3}
-      propertyPath: value.smallImprovementPercent
-      value: 50
-      objectReference: {fileID: 0}
     - target: {fileID: 1961172770081528912, guid: e5a4fa1ae2ad14adb9b35b674176bc6e, type: 3}
       propertyPath: m_AnchorMax.x
       value: 0
@@ -822,10 +820,6 @@ PrefabInstance:
       propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 2124697790030442342, guid: e5a4fa1ae2ad14adb9b35b674176bc6e, type: 3}
-      propertyPath: moneyView
-      value: 
-      objectReference: {fileID: 397772600}
     - target: {fileID: 2289741739435788527, guid: e5a4fa1ae2ad14adb9b35b674176bc6e, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -906,10 +900,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7043225817634988538, guid: e5a4fa1ae2ad14adb9b35b674176bc6e, type: 3}
-      propertyPath: moneyView
-      value: 
-      objectReference: {fileID: 397772600}
     - target: {fileID: 7491067058437542604, guid: e5a4fa1ae2ad14adb9b35b674176bc6e, type: 3}
       propertyPath: m_AnchorMax.x
       value: 0
@@ -925,14 +915,6 @@ PrefabInstance:
     - target: {fileID: 7558671522200097316, guid: e5a4fa1ae2ad14adb9b35b674176bc6e, type: 3}
       propertyPath: value.level
       value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 7558671522200097316, guid: e5a4fa1ae2ad14adb9b35b674176bc6e, type: 3}
-      propertyPath: value.IsAvailable
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7558671522200097316, guid: e5a4fa1ae2ad14adb9b35b674176bc6e, type: 3}
-      propertyPath: value.priceToOpen
-      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 7558671522200097316, guid: e5a4fa1ae2ad14adb9b35b674176bc6e, type: 3}
       propertyPath: value.businessDataContainer

@@ -1,0 +1,19 @@
+{
+    "name": "ClickToEarn.Editor",
+    "rootNamespace": "ClickToEarn",
+    "references": [
+        "ClickToEarn.Runtime",
+        "Leopotam.EcsLite"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
