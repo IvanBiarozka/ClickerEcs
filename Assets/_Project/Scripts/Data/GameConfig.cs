@@ -12,5 +12,11 @@ namespace ClickToEarn.Data
         [Header("Saving")]
         [Tooltip("Progress is saved at least this often, in addition to saves after purchases and on pause.")]
         [field:SerializeField] [Min(1f)] public float AutosaveIntervalSeconds {get; private set;} = 30f;
+
+        [Header("Offline income")]
+        [Tooltip("Time away beyond this is not paid.")]
+        [field:SerializeField] [Min(0f)] public float OfflineIncomeMaxHours {get; private set;} = 8f;
+        [Tooltip("Shorter absences pay nothing and show no popup.")]
+        [field:SerializeField] [Min(0f)] public float OfflineIncomeMinSeconds {get; private set;} = 60f;
     }
 }

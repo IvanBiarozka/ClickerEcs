@@ -34,9 +34,11 @@ namespace ClickToEarn.Tools
             Capture(MainScenePath, output, 1920, 1080);
         }
 
-        public static void Capture(string scenePath, string outputPath, int width, int height)
+        /// <param name="prepare">Optional tweak before rendering, e.g. showing a hidden popup. Not saved.</param>
+        public static void Capture(string scenePath, string outputPath, int width, int height, Action prepare = null)
         {
             EditorSceneManager.OpenScene(scenePath);
+            prepare?.Invoke();
 
             Camera camera = new GameObject("SceneCaptureCamera").AddComponent<Camera>();
             camera.clearFlags = CameraClearFlags.SolidColor;

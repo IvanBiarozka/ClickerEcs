@@ -108,6 +108,27 @@ namespace ClickToEarn.Tests.EditMode
             return result;
         }
 
+        public TestOfflineIncomeView CreateOfflineIncomeView()
+        {
+            GameObject root = Track(new GameObject("OfflineIncomeView"));
+            OfflineIncomeView view = root.AddComponent<OfflineIncomeView>();
+            TestOfflineIncomeView result = new TestOfflineIncomeView
+            {
+                View = view,
+                Window = CreateChild<RectTransform>(root, "Window").gameObject,
+                MessageText = CreateChild<TextMeshProUGUI>(root, "Message"),
+                CloseButton = CreateChild<Button>(root, "Close")
+            };
+            result.Window.SetActive(false);
+
+            SerializedObject so = new SerializedObject(view);
+            so.FindProperty("window").objectReferenceValue = result.Window;
+            so.FindProperty("messageText").objectReferenceValue = result.MessageText;
+            so.FindProperty("closeButton").objectReferenceValue = result.CloseButton;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            return result;
+        }
+
         public MoneyView CreateMoneyView()
         {
             GameObject go = Track(new GameObject("MoneyView"));
@@ -165,5 +186,13 @@ namespace ClickToEarn.Tests.EditMode
         public TextMeshProUGUI LevelText;
         public TextMeshProUGUI LvlUpText;
         public Slider LvlSlider;
+    }
+
+    public sealed class TestOfflineIncomeView
+    {
+        public OfflineIncomeView View;
+        public GameObject Window;
+        public TextMeshProUGUI MessageText;
+        public Button CloseButton;
     }
 }

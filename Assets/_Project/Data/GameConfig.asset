@@ -13,3 +13,5 @@ MonoBehaviour:
   m_Name: GameConfig
   m_EditorClassIdentifier: ClickToEarn.Runtime::ClickToEarn.Data.GameConfig
   <AutosaveIntervalSeconds>k__BackingField: 30
+  <OfflineIncomeMaxHours>k__BackingField: 8
+  <OfflineIncomeMinSeconds>k__BackingField: 60

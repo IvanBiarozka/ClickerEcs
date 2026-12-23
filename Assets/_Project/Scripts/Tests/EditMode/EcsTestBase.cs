@@ -99,6 +99,13 @@ namespace ClickToEarn.Tests.EditMode
             return view;
         }
 
+        protected TestOfflineIncomeView AttachOfflineIncomeView()
+        {
+            TestOfflineIncomeView view = Objects.CreateOfflineIncomeView();
+            World.GetPool<OfflineIncomeViewComponent>().Add(World.NewEntity()).view = view.View;
+            return view;
+        }
+
         protected ref T Get<T>(int entity) where T : struct => ref World.GetPool<T>().Get(entity);
 
         protected bool Has<T>(int entity) where T : struct => World.GetPool<T>().Has(entity);

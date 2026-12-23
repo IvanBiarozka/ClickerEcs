@@ -22,16 +22,7 @@ namespace ClickToEarn.Systems.Gameplay
 
         public void Run(IEcsSystems systems)
         {
-            double revenuePerSecond = 0;
-            foreach (int entity in _revenueFilter.Value)
-            {
-                ref RevenueComponent revenue = ref _revenuePool.Value.Get(entity);
-                if (revenue.isAvailable)
-                {
-                    revenuePerSecond += revenue.TotalRevenuePerSecond;
-                }
-            }
-
+            double revenuePerSecond = IncomeQueries.TotalRevenuePerSecond(_revenueFilter.Value, _revenuePool.Value);
             if (revenuePerSecond <= 0)
                 return;
 
