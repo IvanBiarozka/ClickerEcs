@@ -114,6 +114,24 @@ namespace ClickToEarn.Tests.PlayMode
             Assert.That(save.businesses.All(b => !string.IsNullOrEmpty(b.id)), Is.True);
         }
 
+        [UnityTest]
+        public IEnumerator Panels_AreWiredAndDailyRewardPaysOut()
+        {
+            Assert.That(Object.FindAnyObjectByType<PrestigeView>(), Is.Not.Null);
+            Assert.That(Object.FindAnyObjectByType<AchievementsView>(), Is.Not.Null);
+            Assert.That(Object.FindAnyObjectByType<OfflineIncomeView>().IsShown, Is.False, "Fresh game has no offline income.");
+            DailyRewardView daily = Object.FindAnyObjectByType<DailyRewardView>();
+            Assert.That(daily.ClaimButton.interactable, Is.True, "Fresh game can claim the daily reward.");
+
+            double before = ReadMoney();
+            daily.ClaimButton.onClick.Invoke();
+            yield return null;
+            yield return null;
+
+            Assert.That(ReadMoney(), Is.GreaterThanOrEqualTo(before + 100));
+            Assert.That(daily.ClaimButton.interactable, Is.False);
+        }
+
         /// <summary>Parses the money label, e.g. "Money: 23.4$" or "Money: 1.23K$".</summary>
         private static double ReadMoney()
         {
