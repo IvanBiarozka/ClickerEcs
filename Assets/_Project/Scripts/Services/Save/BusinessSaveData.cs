@@ -16,5 +16,6 @@ namespace ClickToEarn.Services.Save
         public bool isAvailable;
         public bool isSmallImproved;
         public bool isHugeImproved;
+        public bool hasManager;
     }
 }

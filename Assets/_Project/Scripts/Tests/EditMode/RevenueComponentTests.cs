@@ -41,11 +41,11 @@ namespace ClickToEarn.Tests.EditMode
         }
 
         [Test]
-        public void LevelUpPrice_IsNextLevelTimesPriceToOpen()
+        public void LevelUpPrice_GrowsExponentiallyWithLevel()
         {
             RevenueComponent revenue = CreateRevenue(level: 4);
 
-            Assert.That(revenue.LevelUpPrice, Is.EqualTo(5f * 10f).Within(1e-4f));
+            Assert.That(revenue.LevelUpPrice, Is.EqualTo(10 * 16).Within(1e-9));
         }
 
         private RevenueComponent CreateRevenue(int level) => new RevenueComponent

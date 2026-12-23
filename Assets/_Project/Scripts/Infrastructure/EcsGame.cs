@@ -1,4 +1,5 @@
 using System;
+using ClickToEarn.Data;
 using ClickToEarn.Services.Save;
 using ClickToEarn.Services.Timing;
 using ClickToEarn.Systems.Persistence;
@@ -19,6 +20,7 @@ namespace ClickToEarn.Infrastructure
     /// </summary>
     public sealed class EcsGame : IStartable, ITickable, IDisposable
     {
+        private readonly GameConfig _config;
         private readonly SaveService _saveService;
         private readonly ITimeService _timeService;
         private readonly EcsUguiEmitter _uguiEmitter;
@@ -29,9 +31,10 @@ namespace ClickToEarn.Infrastructure
         private SaveGameSystem _saveGameSystem;
 
         [Inject]
-        public EcsGame(SaveService saveService, ITimeService timeService,
+        public EcsGame(GameConfig config, SaveService saveService, ITimeService timeService,
             EcsUguiEmitter uguiEmitter, IApplicationEvents applicationEvents)
         {
+            _config = config;
             _saveService = saveService;
             _timeService = timeService;
             _uguiEmitter = uguiEmitter;
@@ -46,7 +49,7 @@ namespace ClickToEarn.Infrastructure
             _saveGameSystem = new SaveGameSystem();
             _systems.ConvertScene();
             _systems.AddGameSystems(_saveGameSystem);
-            _systems.Inject(_saveService, _timeService);
+            _systems.Inject(_config, _saveService, _timeService);
             _systems.InjectUgui(_uguiEmitter);
             _systems.Init();
 

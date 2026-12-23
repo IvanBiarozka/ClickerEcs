@@ -6,10 +6,13 @@ Idle tycoon game in the spirit of AdVenture Capitalist, built on **Unity 6** wit
 
 ## Features
 
-- Buy businesses, level them up, purchase revenue improvements; income accrues every frame.
-- Data-driven balance: each business is a `BusinessDataContainer` ScriptableObject.
-- Persistent progress: JSON save keyed by stable business IDs, written on every purchase, on app pause and on exit.
-- 62 automated tests (EditMode: all systems, formulas, save service, config validation, GC allocations; PlayMode: smoke test of the real scene).
+- Buy businesses, level them up (exponential prices), purchase revenue improvements; income accrues every frame.
+- **Managers** buy level ups automatically; **prestige** resets the run for a permanent revenue bonus.
+- **Offline income** with a "while you were away" popup, **daily reward** with a 7-day streak, **achievements**.
+- Idle-style numbers (`1.23K`, `45.6M`, `1.00aa`) on `double`, formatted without allocations.
+- Data-driven balance: business configs (ScriptableObject) round-trip through a CSV table (Tools → Balance); game-wide tuning in `GameConfig`.
+- Persistent progress: JSON save keyed by stable business IDs; saved on purchases, every 30 s, on pause and on exit.
+- 157 automated tests (EditMode: every system, formulas, number formatting, save/load, config validation, balance CSV, GC allocations; PlayMode: smoke tests of the real scene).
 
 ## Tech stack
 
@@ -18,22 +21,24 @@ Idle tycoon game in the spirit of AdVenture Capitalist, built on **Unity 6** wit
 | Engine | Unity 6 (`6000.5.0f1`), URP 2D, uGUI + TextMeshPro |
 | DI | [VContainer](https://github.com/hadashiA/VContainer) 1.19.0 — composition root |
 | ECS | [LeoECS Lite](https://github.com/Leopotam/ecslite) + [ecslite-di](https://github.com/Leopotam/ecslite-di) + [ecslite-unity-ugui](https://github.com/Leopotam/ecslite-unity-ugui) |
-| Scene → entity conversion | [UniLeo-Lite](https://github.com/voody2506/UniLeo-Lite) |
+| Scene → entity conversion | [UniLeo-Lite](https://github.com/voody2506/UniLeo-Lite) (embedded, patched for official ecslite) |
 | Tests | Unity Test Framework (NUnit) |
+
+All git dependencies are pinned (LeoECS by commit, VContainer by tag). LeoECS Lite is no longer maintained but stable; staying on it is a deliberate choice, see [Docs/Frameworks/LeoEcsLite.md](Docs/Frameworks/LeoEcsLite.md).
 
 ## Architecture
 
 ```
-GameLifetimeScope (VContainer) ─► SaveService, ITimeService, ApplicationEvents ─► EcsGame (entry point)
+GameLifetimeScope (VContainer) ─► GameConfig, SaveService, ITimeService, ApplicationEvents ─► EcsGame (entry point)
 
-Button click ─► BusinessInputSystem ─► request event on the business entity
+Button click ─► Input systems ─► request event (unlock, level up, hire manager, prestige, daily reward)
                                               │
-  Gameplay     RevenueSystem → UnlockBusinessSystem → ImproveBusinessSystem → LevelUpBusinessSystem
-               (data only; raise BusinessChangedEvent / BalanceChangedEvent / SaveGameEvent)
-                                              │
-  Persistence  SaveGameSystem ─► SaveService (JSON, persistentDataPath)
-  View         BusinessViewSystem, MoneyViewSystem (re-render on *ChangedEvent)
-  Cleanup      DelHereSystem<BusinessChangedEvent>, DelHereSystem<BalanceChangedEvent>
+  Init         start state → achievements → load save → offline income → first render
+  Gameplay     Revenue → Unlock → Improve → LevelUp → HireManager → Manager → Prestige → DailyReward → Achievements
+               (data only; raise BusinessChanged / BalanceChanged / SaveGame events)
+  Persistence  Autosave (30 s) → SaveGameSystem ─► SaveService (JSON, persistentDataPath)
+  View         Business, Money, OfflineIncome, Prestige, DailyReward, Achievements views
+  Cleanup      DelHereSystem<T> for one-frame events
 ```
 
 - **Entities:** one bank (`BankComponent`) and N businesses (`RevenueComponent`), converted from the scene. UI links live in separate `BusinessViewComponent` / `MoneyViewComponent`, so gameplay systems never touch views and are tested without UI.
@@ -56,7 +61,7 @@ Assets/_Project/
     ├── Components/ Events/ ComponentProviders/
     ├── Systems/{Input,Gameplay,Persistence,View,Common}/
     ├── Economy/ Data/ Services/Save/ Views/ Infrastructure/
-    ├── Editor/           ClickToEarn.Editor.asmdef (Tools → Save → Clear Save File, Tools → Build → Development (macOS))
+    ├── Editor/           ClickToEarn.Editor.asmdef (Tools → Save / Balance / Build / Debug)
     └── Tests/EditMode/   Tests/PlayMode/
 ```
 

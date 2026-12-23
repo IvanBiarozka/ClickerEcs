@@ -1,3 +1,4 @@
+using ClickToEarn.Components;
 using ClickToEarn.Infrastructure;
 using ClickToEarn.Systems.Persistence;
 using NUnit.Framework;
@@ -21,6 +22,11 @@ namespace ClickToEarn.Tests.EditMode
         {
             int bank = CreateBank(0.55f);
             AttachMoneyView(bank);
+            AddPrestige(bank, points: 1);
+            AttachPrestigeView();
+            World.GetPool<DailyRewardComponent>().Add(bank);
+            World.GetPool<DailyRewardViewComponent>().Add(World.NewEntity()).view =
+                Objects.CreateDailyRewardView(out _, out _);
             for (int i = 0; i < 3; i++)
             {
                 int business = CreateBusiness(Objects.CreateBusinessData(revenuePerSecond: 1f + i), isAvailable: i < 2);

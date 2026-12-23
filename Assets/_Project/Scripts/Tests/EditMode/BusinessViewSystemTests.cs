@@ -35,8 +35,42 @@ namespace ClickToEarn.Tests.EditMode
             Assert.That(view.UnlockButton.interactable, Is.False);
             Assert.That(view.LevelText.text, Is.EqualTo("Level: 2"));
             Assert.That(view.LvlSlider.value, Is.EqualTo(0.5f).Within(1e-4f));
-            Assert.That(view.RevenueText.text, Does.Contain(4f.ToString("F1")));
+            Assert.That(view.RevenueText.text, Does.Contain("4.0$/s"));
             Assert.That(view.LvlUpButton.interactable, Is.True);
+            Assert.That(view.TitleText.text, Is.EqualTo("Test Business"));
+        }
+
+        [Test]
+        public void Run_ManagerNotHired_ShowsPriceAndEnablesButtonWhenUnlocked()
+        {
+            int business = CreateBusiness(Objects.CreateBusinessData(managerPrice: 1500), isAvailable: true);
+            TestBusinessView view = AttachBusinessView(business);
+            InitSystems(new BusinessViewSystem());
+            AddEvent<BusinessChangedEvent>(business);
+
+            Systems.Run();
+
+            Assert.That(view.ManagerText.text, Does.Contain("1.50K$"));
+            Assert.That(view.HireManagerButton.interactable, Is.True);
+        }
+
+        [Test]
+        public void Run_ManagerHiredOrBusinessLocked_DisablesHireButton()
+        {
+            int hired = CreateBusiness(Objects.CreateBusinessData(), isAvailable: true);
+            Get<RevenueComponent>(hired).hasManager = true;
+            int locked = CreateBusiness(Objects.CreateBusinessData(), isAvailable: false);
+            TestBusinessView hiredView = AttachBusinessView(hired);
+            TestBusinessView lockedView = AttachBusinessView(locked);
+            InitSystems(new BusinessViewSystem());
+            AddEvent<BusinessChangedEvent>(hired);
+            AddEvent<BusinessChangedEvent>(locked);
+
+            Systems.Run();
+
+            Assert.That(hiredView.ManagerText.text, Is.EqualTo("Manager hired"));
+            Assert.That(hiredView.HireManagerButton.interactable, Is.False);
+            Assert.That(lockedView.HireManagerButton.interactable, Is.False);
         }
 
         [Test]

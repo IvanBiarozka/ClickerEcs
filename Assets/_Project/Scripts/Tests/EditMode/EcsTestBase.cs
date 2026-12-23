@@ -21,6 +21,7 @@ namespace ClickToEarn.Tests.EditMode
         protected EcsSystems Systems;
         protected SaveService SaveService;
         protected FakeTimeService TimeService;
+        protected GameConfig Config;
         protected TestObjects Objects;
         protected string SaveDirectory;
 
@@ -30,6 +31,7 @@ namespace ClickToEarn.Tests.EditMode
             World = new EcsWorld();
             Objects = new TestObjects();
             TimeService = new FakeTimeService();
+            Config = Objects.CreateGameConfig();
             SaveDirectory = Path.Combine(Path.GetTempPath(), "ClickToEarnTests_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(SaveDirectory);
             SaveService = new SaveService(SaveDirectory);
@@ -63,10 +65,10 @@ namespace ClickToEarn.Tests.EditMode
         {
             Systems = new EcsSystems(World);
             addSystems(Systems);
-            Systems.Inject(SaveService, TimeService).Init();
+            Systems.Inject(Config, SaveService, TimeService).Init();
         }
 
-        protected int CreateBank(float balance)
+        protected int CreateBank(double balance)
         {
             int entity = World.NewEntity();
             World.GetPool<BankComponent>().Add(entity).bankBalance = balance;
@@ -94,6 +96,27 @@ namespace ClickToEarn.Tests.EditMode
         {
             MoneyView view = Objects.CreateMoneyView();
             World.GetPool<MoneyViewComponent>().Add(bankEntity).view = view;
+            return view;
+        }
+
+        protected ref PrestigeComponent AddPrestige(int bankEntity, long points = 0)
+        {
+            ref PrestigeComponent prestige = ref World.GetPool<PrestigeComponent>().Add(bankEntity);
+            prestige.points = points;
+            return ref prestige;
+        }
+
+        protected TestPrestigeView AttachPrestigeView()
+        {
+            TestPrestigeView view = Objects.CreatePrestigeView();
+            World.GetPool<PrestigeViewComponent>().Add(World.NewEntity()).view = view.View;
+            return view;
+        }
+
+        protected TestOfflineIncomeView AttachOfflineIncomeView()
+        {
+            TestOfflineIncomeView view = Objects.CreateOfflineIncomeView();
+            World.GetPool<OfflineIncomeViewComponent>().Add(World.NewEntity()).view = view.View;
             return view;
         }
 

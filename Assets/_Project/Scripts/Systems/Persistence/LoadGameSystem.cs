@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using ClickToEarn.Components;
+using ClickToEarn.Data;
 using ClickToEarn.Services.Save;
 using Leopotam.EcsLite;
 using Leopotam.EcsLite.Di;
@@ -24,7 +25,12 @@ namespace ClickToEarn.Systems.Persistence
         private readonly EcsFilterInject<Inc<BankComponent>> _bankFilter = default;
         private readonly EcsPoolInject<RevenueComponent> _revenuePool = default;
         private readonly EcsPoolInject<BankComponent> _bankPool = default;
+        private readonly EcsPoolInject<PrestigeComponent> _prestigePool = default;
+        private readonly EcsPoolInject<DailyRewardComponent> _dailyRewardPool = default;
         private readonly EcsPoolInject<LastSaveTimeComponent> _lastSaveTimePool = default;
+        private readonly EcsFilterInject<Inc<AchievementComponent>> _achievementFilter = default;
+        private readonly EcsPoolInject<AchievementComponent> _achievementPool = default;
+        private readonly EcsCustomInject<GameConfig> _config = default;
         private readonly EcsCustomInject<SaveService> _saveService = default;
 
         public void Init(IEcsSystems systems)
@@ -42,10 +48,26 @@ namespace ClickToEarn.Systems.Persistence
                 RestoreBusinessesByOrder(save);
             }
 
+            RestoreAchievements(save);
+
             foreach (int bankEntity in _bankFilter.Value)
             {
                 ref BankComponent bank = ref _bankPool.Value.Get(bankEntity);
                 bank.bankBalance = save.bankBalance;
+                bank.totalEarned = save.totalEarned;
+                bank.earnedSinceReset = save.earnedSinceReset;
+                if (_prestigePool.Value.Has(bankEntity))
+                {
+                    ref PrestigeComponent prestige = ref _prestigePool.Value.Get(bankEntity);
+                    prestige.points = save.prestigePoints;
+                    prestige.resets = save.prestigeResets;
+                }
+                if (_dailyRewardPool.Value.Has(bankEntity))
+                {
+                    ref DailyRewardComponent daily = ref _dailyRewardPool.Value.Get(bankEntity);
+                    daily.lastClaimTicks = save.dailyRewardLastClaimTicks;
+                    daily.streak = save.dailyRewardStreak;
+                }
 
                 ref LastSaveTimeComponent last = ref _lastSaveTimePool.Value.Add(bankEntity);
                 last.ticks = TryParseTicks(save.lastSaveTimeUtc);
@@ -89,6 +111,19 @@ namespace ClickToEarn.Systems.Persistence
             }
         }
 
+        private void RestoreAchievements(GameSaveData save)
+        {
+            if (save.completedAchievements == null)
+                return;
+
+            HashSet<string> completed = new HashSet<string>(save.completedAchievements);
+            foreach (int entity in _achievementFilter.Value)
+            {
+                ref AchievementComponent achievement = ref _achievementPool.Value.Get(entity);
+                achievement.isCompleted = completed.Contains(_config.Value.Achievements[achievement.definitionIndex].id);
+            }
+        }
+
         private static void Apply(ref RevenueComponent revenue, BusinessSaveData data)
         {
             revenue.level = Math.Max(1, data.level);
@@ -96,6 +131,7 @@ namespace ClickToEarn.Systems.Persistence
             revenue.isAvailable = data.isAvailable;
             revenue.isSmallImproved = data.isSmallImproved;
             revenue.isHugeImproved = data.isHugeImproved;
+            revenue.hasManager = data.hasManager;
         }
 
         private static bool HasIds(GameSaveData save)

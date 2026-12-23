@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using ClickToEarn.Components;
+using ClickToEarn.Data;
 using ClickToEarn.Services.Save;
 using ClickToEarn.Events;
 using Leopotam.EcsLite;
@@ -18,7 +20,12 @@ namespace ClickToEarn.Systems.Persistence
         private readonly EcsFilterInject<Inc<BankComponent>> _bankFilter = default;
         private readonly EcsPoolInject<RevenueComponent> _revenuePool = default;
         private readonly EcsPoolInject<BankComponent> _bankPool = default;
+        private readonly EcsPoolInject<PrestigeComponent> _prestigePool = default;
+        private readonly EcsPoolInject<DailyRewardComponent> _dailyRewardPool = default;
         private readonly EcsPoolInject<SaveGameEvent> _savePool = default;
+        private readonly EcsFilterInject<Inc<AchievementComponent>> _achievementFilter = default;
+        private readonly EcsPoolInject<AchievementComponent> _achievementPool = default;
+        private readonly EcsCustomInject<GameConfig> _config = default;
         private readonly EcsCustomInject<SaveService> _saveService = default;
 
         public void Run(IEcsSystems systems)
@@ -71,7 +78,8 @@ namespace ClickToEarn.Systems.Persistence
                     level = revenue.level,
                     isAvailable = revenue.isAvailable,
                     isSmallImproved = revenue.isSmallImproved,
-                    isHugeImproved = revenue.isHugeImproved
+                    isHugeImproved = revenue.isHugeImproved,
+                    hasManager = revenue.hasManager
                 };
             }
 
@@ -79,9 +87,38 @@ namespace ClickToEarn.Systems.Persistence
             {
                 ref BankComponent bank = ref _bankPool.Value.Get(bankEntity);
                 data.bankBalance = bank.bankBalance;
+                data.totalEarned = bank.totalEarned;
+                data.earnedSinceReset = bank.earnedSinceReset;
+                if (_prestigePool.Value.Has(bankEntity))
+                {
+                    ref PrestigeComponent prestige = ref _prestigePool.Value.Get(bankEntity);
+                    data.prestigePoints = prestige.points;
+                    data.prestigeResets = prestige.resets;
+                }
+                if (_dailyRewardPool.Value.Has(bankEntity))
+                {
+                    ref DailyRewardComponent daily = ref _dailyRewardPool.Value.Get(bankEntity);
+                    data.dailyRewardLastClaimTicks = daily.lastClaimTicks;
+                    data.dailyRewardStreak = daily.streak;
+                }
             }
 
+            data.completedAchievements = CompletedAchievementIds();
             return data;
+        }
+
+        private string[] CompletedAchievementIds()
+        {
+            List<string> ids = new List<string>();
+            foreach (int entity in _achievementFilter.Value)
+            {
+                ref AchievementComponent achievement = ref _achievementPool.Value.Get(entity);
+                if (achievement.isCompleted)
+                {
+                    ids.Add(_config.Value.Achievements[achievement.definitionIndex].id);
+                }
+            }
+            return ids.ToArray();
         }
     }
 }

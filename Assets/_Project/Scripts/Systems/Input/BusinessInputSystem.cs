@@ -19,6 +19,7 @@ namespace ClickToEarn.Systems.Input
         private readonly EcsPoolInject<SmallImproveBusinessEvent> _smallImproveBusinessPool = default;
         private readonly EcsPoolInject<HugeImproveBusinessEvent> _hugeImproveBusinessPool = default;
         private readonly EcsPoolInject<LevelUpBusinessEvent> _levelUpPool = default;
+        private readonly EcsPoolInject<HireManagerEvent> _hireManagerPool = default;
 
         public void Init(IEcsSystems systems)
         {
@@ -30,6 +31,7 @@ namespace ClickToEarn.Systems.Input
                 view.smallImprovementButton.onClick.AddListener(() => _smallImproveBusinessPool.Value.Raise(entity));
                 view.hugeImprovementButton.onClick.AddListener(() => _hugeImproveBusinessPool.Value.Raise(entity));
                 view.lvlUpButton.onClick.AddListener(() => _levelUpPool.Value.Raise(entity));
+                view.HireManagerButton.onClick.AddListener(() => _hireManagerPool.Value.Raise(entity));
             }
         }
 
@@ -42,6 +44,7 @@ namespace ClickToEarn.Systems.Input
                 view.smallImprovementButton.onClick.RemoveAllListeners();
                 view.hugeImprovementButton.onClick.RemoveAllListeners();
                 view.lvlUpButton.onClick.RemoveAllListeners();
+                view.HireManagerButton.onClick.RemoveAllListeners();
             }
         }
     }

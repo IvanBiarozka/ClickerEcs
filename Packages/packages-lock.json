@@ -1,21 +1,21 @@
 {
   "dependencies": {
     "com.leopotam.ecslite": {
-      "version": "https://github.com/Leopotam/ecslite.git",
+      "version": "https://github.com/Leopotam/ecslite.git#d46f3b209ea163810823aeea7d2610d38ad6cdf8",
       "depth": 0,
       "source": "git",
       "dependencies": {},
       "hash": "d46f3b209ea163810823aeea7d2610d38ad6cdf8"
     },
     "com.leopotam.ecslite.di": {
-      "version": "https://github.com/Leopotam/ecslite-di.git",
+      "version": "https://github.com/Leopotam/ecslite-di.git#482b14e87c09cd1bf3f8f3dffc5c0099f00a693a",
       "depth": 0,
       "source": "git",
       "dependencies": {},
       "hash": "482b14e87c09cd1bf3f8f3dffc5c0099f00a693a"
     },
     "com.leopotam.ecslite.unity.ugui": {
-      "version": "https://github.com/Leopotam/ecslite-unity-ugui.git",
+      "version": "https://github.com/Leopotam/ecslite-unity-ugui.git#683a92a608a10170daec6b0f0f7076c8b0b0a3e5",
       "depth": 0,
       "source": "git",
       "dependencies": {},

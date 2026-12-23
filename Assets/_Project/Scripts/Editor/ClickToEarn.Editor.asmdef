@@ -3,7 +3,9 @@
     "rootNamespace": "ClickToEarn",
     "references": [
         "ClickToEarn.Runtime",
-        "Leopotam.EcsLite"
+        "Leopotam.EcsLite",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [
         "Editor"

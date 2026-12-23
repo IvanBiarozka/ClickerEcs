@@ -1,3 +1,4 @@
+using ClickToEarn.Data;
 using ClickToEarn.Services.Save;
 using ClickToEarn.Services.Timing;
 using Leopotam.EcsLite.Unity.Ugui;
@@ -15,9 +16,11 @@ namespace ClickToEarn.Infrastructure
     public sealed class GameLifetimeScope : LifetimeScope
     {
         [SerializeField] private EcsUguiEmitter emitter;
+        [SerializeField] private GameConfig gameConfig;
 
         protected override void Configure(IContainerBuilder builder)
         {
+            builder.RegisterInstance(gameConfig);
             builder.RegisterInstance(new SaveService());
             builder.Register<ITimeService, UnityTimeService>(Lifetime.Singleton);
             builder.RegisterComponent(emitter);

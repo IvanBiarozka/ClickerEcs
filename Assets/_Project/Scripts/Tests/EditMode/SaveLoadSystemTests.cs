@@ -33,6 +33,7 @@ namespace ClickToEarn.Tests.EditMode
             int first = CreateBusiness(Objects.CreateBusinessData(id: "coffee"), isAvailable: true, level: 3);
             CreateBusiness(Objects.CreateBusinessData(id: "bakery"), isAvailable: false, level: 1);
             Get<RevenueComponent>(first).isSmallImproved = true;
+            Get<RevenueComponent>(first).hasManager = true;
             InitSystems(new SaveGameSystem());
             AddEvent<SaveGameEvent>(first);
 
@@ -47,6 +48,7 @@ namespace ClickToEarn.Tests.EditMode
             Assert.That(save.businesses[0].level, Is.EqualTo(3));
             Assert.That(save.businesses[0].isAvailable, Is.True);
             Assert.That(save.businesses[0].isSmallImproved, Is.True);
+            Assert.That(save.businesses[0].hasManager, Is.True);
             Assert.That(save.businesses[1].isAvailable, Is.False);
             Assert.That(Has<SaveGameEvent>(first), Is.False);
         }
@@ -73,7 +75,7 @@ namespace ClickToEarn.Tests.EditMode
                 businesses = new[]
                 {
                     new BusinessSaveData { id = "bakery", level = 2, isAvailable = true },
-                    new BusinessSaveData { id = "coffee", level = 4, isAvailable = true, isSmallImproved = true }
+                    new BusinessSaveData { id = "coffee", level = 4, isAvailable = true, isSmallImproved = true, hasManager = true }
                 }
             });
             CreateBank(0f);
@@ -84,6 +86,7 @@ namespace ClickToEarn.Tests.EditMode
 
             Assert.That(Get<RevenueComponent>(coffee).level, Is.EqualTo(4));
             Assert.That(Get<RevenueComponent>(coffee).isSmallImproved, Is.True);
+            Assert.That(Get<RevenueComponent>(coffee).hasManager, Is.True);
             Assert.That(Get<RevenueComponent>(bakery).level, Is.EqualTo(2));
             Assert.That(Get<RevenueComponent>(bakery).isSmallImproved, Is.False);
         }
@@ -176,6 +179,39 @@ namespace ClickToEarn.Tests.EditMode
 
             Assert.That(Get<RevenueComponent>(tooHigh).level, Is.EqualTo(10));
             Assert.That(Get<RevenueComponent>(tooLow).level, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void SaveThenLoad_RoundTripsEarningsPrestigeAndDailyReward()
+        {
+            int bank = CreateBank(10);
+            ref BankComponent bankComponent = ref Get<BankComponent>(bank);
+            bankComponent.totalEarned = 500;
+            bankComponent.earnedSinceReset = 200;
+            ref PrestigeComponent prestige = ref AddPrestige(bank, points: 7);
+            prestige.resets = 2;
+            ref DailyRewardComponent daily = ref World.GetPool<DailyRewardComponent>().Add(bank);
+            daily.lastClaimTicks = 123456789;
+            daily.streak = 4;
+            SaveGameSystem save = new SaveGameSystem();
+            InitSystems(save);
+            save.SaveProgress();
+            Systems.Destroy();
+            Systems = null;
+
+            World.Destroy();
+            World = new Leopotam.EcsLite.EcsWorld();
+            int loadedBank = CreateBank(0);
+            AddPrestige(loadedBank);
+            World.GetPool<DailyRewardComponent>().Add(loadedBank);
+            InitSystems(new LoadGameSystem());
+
+            Assert.That(Get<BankComponent>(loadedBank).totalEarned, Is.EqualTo(500));
+            Assert.That(Get<BankComponent>(loadedBank).earnedSinceReset, Is.EqualTo(200));
+            Assert.That(Get<PrestigeComponent>(loadedBank).points, Is.EqualTo(7));
+            Assert.That(Get<PrestigeComponent>(loadedBank).resets, Is.EqualTo(2));
+            Assert.That(Get<DailyRewardComponent>(loadedBank).lastClaimTicks, Is.EqualTo(123456789));
+            Assert.That(Get<DailyRewardComponent>(loadedBank).streak, Is.EqualTo(4));
         }
 
         [Test]

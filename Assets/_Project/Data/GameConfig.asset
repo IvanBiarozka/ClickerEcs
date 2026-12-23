@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b76ed58547a814048b9b4032ec59a83f, type: 3}
+  m_Name: GameConfig
+  m_EditorClassIdentifier: ClickToEarn.Runtime::ClickToEarn.Data.GameConfig
+  <AutosaveIntervalSeconds>k__BackingField: 30
+  <OfflineIncomeMaxHours>k__BackingField: 8
+  <OfflineIncomeMinSeconds>k__BackingField: 60
+  <PrestigeEarningsPerPoint>k__BackingField: 1000
+  <PrestigeBonusPercentPerPoint>k__BackingField: 10
+  <DailyRewardRevenueMinutes>k__BackingField: 30
+  <DailyRewardMinimum>k__BackingField: 100
+  <DailyRewardMaxStreak>k__BackingField: 7
+  achievements:
+  - id: earn_1k
+    title: Earn 1K$
+    type: 0
+    target: 1000
+  - id: earn_1m
+    title: Earn 1M$
+    type: 0
+    target: 1000000
+  - id: open_all
+    title: Open all businesses
+    type: 1
+    target: 2
+  - id: level_5
+    title: Reach level 5
+    type: 2
+    target: 5
+  - id: first_manager
+    title: Hire a manager
+    type: 3
+    target: 1
+  - id: first_prestige
+    title: Prestige once
+    type: 4
+    target: 1

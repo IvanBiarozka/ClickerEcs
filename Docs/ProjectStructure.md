@@ -10,7 +10,8 @@
 ClickerEcs/
 ├── Assets/
 │   ├── _Project/                      # весь код и контент игры
-│   │   ├── Data/                      # ScriptableObject-конфиги бизнесов (BusinessData1/2.asset)
+│   │   ├── Data/                      # BusinessData1/2.asset (бизнесы), GameConfig.asset (общие настройки)
+│   │   │   └── Balance/               # businesses.csv — таблица баланса (Tools → Balance)
 │   │   ├── Prefabs/                   # Business.prefab, LayoutPair.prefab
 │   │   ├── Scenes/                    # Main.unity — единственная сцена
 │   │   └── Scripts/
@@ -20,26 +21,27 @@ ClickerEcs/
 │   │       ├── Events/                # запросы игрока и события изменений (struct без полей)
 │   │       ├── Extensions/            # EcsPoolExtensions.Raise
 │   │       ├── Systems/               # вся игровая логика, namespace = ClickToEarn.Systems.<Папка>
-│   │       │   ├── Input/             # BusinessInputSystem — кнопки → запросы
-│   │       │   ├── Gameplay/          # Revenue, Unlock, Improve, LevelUp — только данные
-│   │       │   ├── Persistence/       # LoadGameSystem, SaveGameSystem
-│   │       │   ├── View/              # InitViewsSystem, BusinessViewSystem, MoneyViewSystem
+│   │       │   ├── Input/             # кнопки → запросы (бизнесы, престиж, награда)
+│   │       │   ├── Gameplay/          # доход, покупки, менеджеры, престиж, награда, достижения — только данные
+│   │       │   ├── Persistence/       # Load, Save, Autosave
+│   │       │   ├── View/              # перерисовка UI по событиям и состоянию
 │   │       │   └── Common/            # DelHereSystem<T>
-│   │       ├── Data/                  # классы ScriptableObject-конфигов
-│   │       ├── Economy/               # EconomyFormulas — чистые формулы баланса
+│   │       ├── Data/                  # BusinessDataContainer, GameConfig, AchievementDefinition
+│   │       ├── Economy/               # EconomyFormulas, MoneyFormatter, DailyRewardRules — чистые функции
 │   │       ├── Attributes/            # атрибуты инспектора (ReadOnly)
 │   │       ├── Views/                 # MonoBehaviour-обёртки над UI
 │   │       ├── Services/Save/         # SaveService + DTO сохранения
 │   │       ├── Services/Timing/       # ITimeService, UnityTimeService
-│   │       ├── Editor/                # ClickToEarn.Editor.asmdef — Tools (SaveFileCleaner), Drawers (ReadOnlyDrawer), Build (BuildScript)
+│   │       ├── Editor/                # ClickToEarn.Editor.asmdef — Tools (SaveFileCleaner, SceneCapture), Balance (CSV), Build, Drawers
 │   │       ├── Tests/EditMode/        # ClickToEarn.Tests.EditMode.asmdef — юнит-тесты
-│   │       ├── Tests/PlayMode/        # ClickToEarn.Tests.PlayMode.asmdef — smoke-тест сцены Main
+│   │       ├── Tests/PlayMode/        # ClickToEarn.Tests.PlayMode.asmdef — smoke-тесты сцены Main
 │   │       └── ClickToEarn.Runtime.asmdef   # покрывает всё в Scripts/, кроме Editor/ и Tests/
 │   ├── DefaultFolders/
 │   └── TextMesh Pro/                  # ресурсы TMP (не трогать)
 ├── Docs/                              # эта документация
 ├── Builds/                            # результаты сборок (в .gitignore)
-├── Packages/manifest.json             # зависимости, включая git-пакеты Leopotam/UniLeo/VContainer
+├── Packages/manifest.json             # зависимости: LeoECS (по хешу коммита), VContainer (тег)
+├── Packages/com.voody.unileo.lite/    # встроенная изменённая копия UniLeo-Lite
 └── ProjectSettings/
 ```
 
@@ -49,6 +51,7 @@ ClickerEcs/
 
 ```
 GameLifetimeScope (MonoBehaviour на объекте GameLifetimeScope в Main.unity)
+  ├── GameConfig             RegisterInstance (поле в инспекторе → Data/GameConfig.asset)
   ├── SaveService            RegisterInstance
   ├── ITimeService           Register<ITimeService, UnityTimeService>(Singleton)
   ├── EcsUguiEmitter         RegisterComponent (поле в инспекторе)
@@ -65,31 +68,39 @@ GameLifetimeScope (MonoBehaviour на объекте GameLifetimeScope в Main.u
 
 | Сущность | Компоненты | Откуда берётся |
 |---|---|---|
-| Банк (одна) | `BankComponent`, `MoneyViewComponent`, `LastSaveTimeComponent` (после загрузки) | GameObject `Money` с `BankComponentProvider` + `MoneyViewComponentProvider` |
-| Бизнес (N штук) | `RevenueComponent`, `BusinessViewComponent` + временные события | Экземпляр `Business.prefab` с `RevenueComponentProvider` + `BusinessViewComponentProvider` |
+| Банк (одна) | `BankComponent` (баланс, `totalEarned`, `earnedSinceReset`), `MoneyViewComponent`, `PrestigeComponent`, `DailyRewardComponent`, `LastSaveTimeComponent` (если был сейв) | Объект `Money` (`BankComponentProvider`, `MoneyViewComponentProvider`); остальное добавляют `InitGameStateSystem` и `LoadGameSystem` |
+| Бизнес (N штук) | `RevenueComponent` (уровень, открыт, апгрейды, менеджер), `BusinessViewComponent`, `BusinessStartStateComponent` | Экземпляр `Business.prefab` (`RevenueComponentProvider`, `BusinessViewComponentProvider`); стартовое состояние — `InitGameStateSystem` |
+| Достижение (по одному на определение) | `AchievementComponent` (индекс определения, выполнено) | `InitAchievementsSystem` из `GameConfig.Achievements` |
+| Панель UI (по одной) | `PrestigeViewComponent` / `DailyRewardViewComponent` / `AchievementsViewComponent` / `OfflineIncomeViewComponent` | Объекты на Canvas с провайдерами |
 
-- Данные (`RevenueComponent`, `BankComponent`) и ссылки на UI (`*ViewComponent`) — разные компоненты. Логические системы фильтруют только данные, поэтому работают и тестируются без UI.
-- **Запросы игрока** (`UnlockBusinessEvent`, `LevelUpBusinessEvent`, `SmallImproveBusinessEvent`, `HugeImproveBusinessEvent`) вешаются на сущность бизнеса и удаляются системой, которая их обработала.
-- **События изменений** (`BusinessChangedEvent`, `BalanceChangedEvent`) читают View-системы, удаляет `DelHereSystem<T>` в конце кадра.
-- `SaveGameEvent` удаляет `SaveGameSystem`.
+- Данные и ссылки на UI (`*ViewComponent`) — разные компоненты. Логические системы фильтруют только данные, поэтому работают и тестируются без UI.
+- **Запросы игрока** — `UnlockBusinessEvent`, `LevelUpBusinessEvent`, `SmallImproveBusinessEvent`, `HugeImproveBusinessEvent`, `HireManagerEvent` (на бизнесе), `PrestigeEvent`, `ClaimDailyRewardEvent` (на банке). Удаляет система, которая обрабатывает.
+- **События изменений** — `BusinessChangedEvent`, `BalanceChangedEvent`, `OfflineIncomeEarnedEvent`, `AchievementUnlockedEvent`. Читают View-системы, удаляет `DelHereSystem<T>` в конце кадра.
+- `SaveGameEvent` (на любой сущности) удаляет `SaveGameSystem`.
 - Все события добавляются через `pool.Raise(entity)` (`Extensions/EcsPoolExtensions`), повторное добавление за кадр безопасно.
 
 ### Порядок систем (`GameSystems.AddGameSystems`)
 
 ```
-PreInit: WorldInitSystem (UniLeo, добавляется ConvertScene) — создаёт сущности из сцены
-Init:    LoadGameSystem → InitViewsSystem → BusinessInputSystem
-Run:     RevenueSystem → UnlockBusinessSystem → ImproveBusinessSystem → LevelUpBusinessSystem   // gameplay
-         → SaveGameSystem                                                                       // persistence
-         → BusinessViewSystem → MoneyViewSystem                                                 // view
-         → DelHereSystem<BusinessChangedEvent> → DelHereSystem<BalanceChangedEvent>             // cleanup
-Destroy: BusinessInputSystem (отписка кнопок) → SaveGameSystem (финальное сохранение)
+PreInit: WorldInitSystem (UniLeo, ConvertScene)          — сущности из сцены
+Init:    InitGameStateSystem → InitAchievementsSystem     — компоненты, которых нет в сцене; стартовое состояние
+         → LoadGameSystem → OfflineIncomeSystem           — сейв, доход за время отсутствия
+         → InitViewsSystem                                — пометить всё изменённым для первой отрисовки
+         → BusinessInputSystem → PrestigeInputSystem → DailyRewardInputSystem   — подписки на кнопки
+Run:     RevenueSystem → Unlock → Improve → LevelUp → HireManager → ManagerSystem
+         → PrestigeSystem → DailyRewardSystem → AchievementSystem                // gameplay
+         → AutosaveSystem → SaveGameSystem                                       // persistence
+         → BusinessView → MoneyView → OfflineIncomeView → PrestigeView
+         → DailyRewardView → AchievementsView                                    // view
+         → DelHereSystem<BusinessChanged / BalanceChanged / OfflineIncomeEarned / AchievementUnlocked>
+Destroy: Input-системы (отписка кнопок) → SaveGameSystem (финальное сохранение)
 ```
 
 Порядок важен:
-- `LoadGameSystem` раньше `InitViewsSystem`: первая отрисовка уже по загруженным данным.
-- `SaveGameSystem` после всех систем покупок, чтобы поймать `SaveGameEvent` этого кадра.
-- View-системы после gameplay, `DelHereSystem` — самыми последними.
+- Стартовое состояние запоминается **до** загрузки сейва — к нему возвращает престиж.
+- `OfflineIncomeSystem` после загрузки (нужны уровни, престиж и время сейва), до первой отрисовки.
+- Покупки игрока раньше `ManagerSystem`; `AchievementSystem` после всех изменений кадра.
+- `SaveGameSystem` после всех систем, которые просят сохранение; View-системы после gameplay; `DelHereSystem` — последними.
 
 ### Поток одного действия (пример: Level Up)
 
@@ -103,20 +114,48 @@ Button.onClick (подписка из BusinessInputSystem)
   → DelHereSystem: удаление BusinessChangedEvent / BalanceChangedEvent
 ```
 
+### Экономика
+
+| Что | Формула / правило | Где |
+|---|---|---|
+| Доход бизнеса | `level × RevenuePerSecond × (1 + small% + huge%)` | `EconomyFormulas.RevenuePerSecond` |
+| Общий доход | сумма открытых бизнесов × `(1 + очки престижа × 10%)` | `IncomeQueries` |
+| Цена уровня | `PriceToOpen × PriceGrowth^level` | `EconomyFormulas.LevelUpPrice` |
+| Очки престижа за сброс | `floor(√(earnedSinceReset / 1000))` | `EconomyFormulas.PrestigePointsFor` |
+| Оффлайн-доход | общий доход × время с сейва, ≤ 8 ч, ≥ 60 с | `OfflineIncomeSystem` |
+| Ежедневная награда | `max(100, доход за 30 мин) × день серии` (до 7), раз в сутки UTC | `DailyRewardRules` |
+| Формат денег | `999.9 / 1.23K / 45.6M / 1.00T / 1.00aa…`, вниз, без аллокаций | `MoneyFormatter` |
+
+Все числа настройки — в `Data/GameConfig.asset` и конфигах бизнесов (`Tools → Balance` для таблицы).
+
+### Интерфейс (Main.unity, 1920×1080)
+
+| Элемент | Где | Скрипт |
+|---|---|---|
+| Деньги | слева сверху | `MoneyView` |
+| Ежедневная награда | сверху по центру | `DailyRewardView` |
+| Престиж | справа сверху | `PrestigeView` |
+| Карточки бизнесов + «Hire manager» под ними | центр | `BusinessView` (префаб `Business`) |
+| Достижения | снизу по центру | `AchievementsView` |
+| «While you were away» | модальное окно поверх всего (последний ребёнок Canvas) | `OfflineIncomeView` |
+
+Снимок интерфейса без Play Mode: **Tools → Debug → Capture Main Scene UI** (`SceneCapture`).
+
 ### Сервисы
 
 | Сервис | Внедряется | Зачем |
 |---|---|---|
+| `GameConfig` | `EcsCustomInject<GameConfig>` | Настройки: автосохранение, оффлайн-доход, престиж, награда, достижения |
 | `SaveService` | `EcsCustomInject<SaveService>` | Чтение/запись `save.json` |
-| `ITimeService` (`UnityTimeService`) | `EcsCustomInject<ITimeService>` | `DeltaTime`; в тестах — `FakeTimeService` с фиксированным шагом |
+| `ITimeService` (`UnityTimeService`) | `EcsCustomInject<ITimeService>` | `DeltaTime`, `UtcNow`; в тестах — `FakeTimeService` с фиксированным шагом и часами |
 
 ## Сборки (asmdef)
 
 | Сборка | Папка | Ссылки | Платформы |
 |---|---|---|---|
 | `ClickToEarn.Runtime` | `Scripts/` | `Leopotam.EcsLite`, `Leopotam.EcsLite.Di`, `Leopotam.EcsLite.Unity.Ugui`, `VContainer`, `Unity.TextMeshPro`, `UnityEngine.UI` | все |
-| `ClickToEarn.Editor` | `Scripts/Editor/` | `ClickToEarn.Runtime`, `Leopotam.EcsLite` (провайдеры UniLeo) | Editor |
-| `ClickToEarn.Tests.EditMode` | `Scripts/Tests/EditMode/` | Runtime + ECS + TMP/UI + TestRunner, `nunit.framework.dll` | Editor, `UNITY_INCLUDE_TESTS` |
+| `ClickToEarn.Editor` | `Scripts/Editor/` | `ClickToEarn.Runtime`, `Leopotam.EcsLite` (провайдеры UniLeo), `Unity.TextMeshPro`, `UnityEngine.UI` | Editor |
+| `ClickToEarn.Tests.EditMode` | `Scripts/Tests/EditMode/` | Runtime + Editor (инструменты баланса) + ECS + TMP/UI + TestRunner, `nunit.framework.dll` | Editor, `UNITY_INCLUDE_TESTS` |
 | `ClickToEarn.Tests.PlayMode` | `Scripts/Tests/PlayMode/` | Runtime + `VContainer` + TMP/UI + TestRunner, `nunit.framework.dll` | все, `UNITY_INCLUDE_TESTS` |
 
 UniLeo-Lite своей сборки не имеет: через `asmref` его код компилируется **внутрь** `Leopotam.EcsLite`, поэтому отдельная ссылка не нужна.
@@ -125,7 +164,7 @@ UniLeo-Lite своей сборки не имеет: через `asmref` его 
 
 - Тесты лежат в `Scripts/Tests/EditMode`, базовый класс `EcsTestBase` создаёт свежий мир и временную папку сохранений на каждый тест.
 - `TestObjects` собирает `BusinessDataContainer`, а для тестов View/ввода — `BusinessView` / `MoneyView` с заполненными полями (через `SerializedObject`). Тесты логики View не создают; View прикрепляется через `AttachBusinessView` / `AttachMoneyView`.
-- Время в тестах — `FakeTimeService` (`TimeService.DeltaTime = 0.5f`).
+- Время в тестах — `FakeTimeService` (`TimeService.DeltaTime = 0.5f`, `TimeService.UtcNow = ...`); конфиг — `Config` с настройками по умолчанию, меняется через `TestObjects.SetConfigValue` / `SetAchievements`.
 - Запуск в редакторе: **Window → General → Test Runner → EditMode → Run All**.
 - Запуск из терминала (редактор с этим проектом должен быть закрыт):
   ```bash
@@ -147,14 +186,18 @@ UniLeo-Lite своей сборки не имеет: через `asmref` его 
   Builds/DevelopmentMac/ClickToEarn.app/Contents/MacOS/ClickToEarn -batchmode -nographics -logFile player.log
   grep FrameAllocationMonitor player.log
   ```
-  Последний прогон (декабрь 2026): **0 из ~100 000 кадров** с аллокациями. Самопроверка (без пропуска кадра после лога) показывает аллокации самого лога, то есть счётчик рабочий.
+  Последний прогон (декабрь 2026, со всеми фичами этапа 3, ~45 с): кадры с аллокациями — только два ожидаемых разовых случая:
+  - ~10 с: 4.5 KB — деньги дошли до `10.0$`, текст стал длиннее, и TMP один раз увеличил внутренние буферы;
+  - ~30 с: 13 KB — автосохранение (JSON).
+  Остальные ~450 000 кадров — 0 B. Самопроверка (без пропуска кадра после лога) показывает аллокации самого лога, то есть счётчик рабочий.
   Сборка пишет в тот же `save.json`, что и редактор, — перед запуском сохраните его копию.
   Сборка также может пересохранить настройки URP/ProjectSettings — эти изменения не коммитить.
 
 ### Сохранения
 
 - Файл: `Application.persistentDataPath/save.json` (`JsonUtility`).
-- Когда пишется: после каждой покупки, при `OnApplicationPause(true)` (через `IApplicationEvents.Paused`) и в `EcsGame.Dispose`.
+- Когда пишется: после покупок, престижа, награды и новых достижений; раз в 30 с (`AutosaveSystem`); после начисления оффлайн-дохода; при `OnApplicationPause(true)` (через `IApplicationEvents.Paused`) и в `EcsGame.Dispose`.
+- Что пишется: бизнесы (уровень, открыт, апгрейды, менеджер), баланс и заработки, престиж, ежедневная награда, id выполненных достижений, время сохранения. Новые поля старых сейвов загружаются значениями по умолчанию.
 - Бизнесы сопоставляются по `BusinessDataContainer.Id` (поле `id` в `BusinessSaveData`). Сейвы без ID (старый формат) загружаются по порядку фильтра.
 - `Id` — это **GUID ассета** из его `.meta`. `OnValidate` (только в редакторе) держит их равными: новый ассет получает ID сам, дубликат (Ctrl+D) — свой, ручная правка откатывается. В инспекторе поле только для чтения (`[ReadOnly]` + `ReadOnlyDrawer`).
 - Чем это грозит: если потерять или пересоздать `.meta` конфига, GUID и ID изменятся, и прогресс этого бизнеса потеряется. Конфиги перемещать и переименовывать только в редакторе Unity или через `git mv` вместе с `.meta`.

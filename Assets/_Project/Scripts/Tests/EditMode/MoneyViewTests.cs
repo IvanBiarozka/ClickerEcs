@@ -26,7 +26,7 @@ namespace ClickToEarn.Tests.EditMode
         {
             _view.UpdateMoneyText(12.34f);
 
-            Assert.That(_text.text, Is.EqualTo("Money: 12.3"));
+            Assert.That(_text.text, Is.EqualTo("Money: 12.3$"));
         }
 
         [Test]
@@ -47,7 +47,7 @@ namespace ClickToEarn.Tests.EditMode
 
             _view.UpdateMoneyText(12.41f);
 
-            Assert.That(_text.text, Is.EqualTo("Money: 12.4"));
+            Assert.That(_text.text, Is.EqualTo("Money: 12.4$"));
         }
     }
 }

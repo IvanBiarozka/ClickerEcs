@@ -1,7 +1,7 @@
 # LeoECS Lite uGUI (ecslite-unity-ugui)
 
 - **Репозиторий:** https://github.com/Leopotam/ecslite-unity-ugui
-- **Пакет:** `"com.leopotam.ecslite.unity.ugui": "https://github.com/Leopotam/ecslite-unity-ugui.git"` (требует установленный ecslite)
+- **Пакет:** `"com.leopotam.ecslite.unity.ugui": "https://github.com/Leopotam/ecslite-unity-ugui.git#683a92a608a10170daec6b0f0f7076c8b0b0a3e5"` (закреплён по коммиту; требует установленный ecslite)
 - **Namespace:** `Leopotam.EcsLite.Unity.Ugui`
 
 > ⚠️ **Статус:** разработка прекращена, репозиторий архивирован (с 22.04.2026).

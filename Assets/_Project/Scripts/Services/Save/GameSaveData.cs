@@ -10,7 +10,14 @@ namespace ClickToEarn.Services.Save
     public class GameSaveData
     {
         public BusinessSaveData[] businesses;
-        public float bankBalance;
+        public double bankBalance;
+        public double totalEarned;
+        public double earnedSinceReset;
+        public long prestigePoints;
+        public int prestigeResets;
+        public string[] completedAchievements;
+        public long dailyRewardLastClaimTicks;
+        public int dailyRewardStreak;
         public string lastSaveTimeUtc;
     }
 }

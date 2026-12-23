@@ -77,6 +77,7 @@ public sealed class EcsGame : IStartable, ITickable, IDisposable
 
 ```
 GameLifetimeScope (объект GameLifetimeScope в Main.unity)
+  ├── GameConfig             RegisterInstance(gameConfig)         — поле в инспекторе → Data/GameConfig.asset
   ├── SaveService            RegisterInstance(new SaveService())
   ├── ITimeService           Register<ITimeService, UnityTimeService>(Singleton)
   ├── EcsUguiEmitter         RegisterComponent(emitter)          — поле в инспекторе

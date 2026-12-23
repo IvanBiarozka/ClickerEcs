@@ -1,10 +1,10 @@
 # LeoECS Lite DI (ecslite-di)
 
 - **Репозиторий:** https://github.com/Leopotam/ecslite-di
-- **Пакет:** `"com.leopotam.ecslite.di": "https://github.com/Leopotam/ecslite-di.git"`
+- **Пакет:** `"com.leopotam.ecslite.di": "https://github.com/Leopotam/ecslite-di.git#482b14e87c09cd1bf3f8f3dffc5c0099f00a693a"` (закреплён по коммиту)
 - **Namespace:** `Leopotam.EcsLite.Di`
 
-> ⚠️ **Статус:** разработка прекращена, репозиторий архивирован (с 22.04.2026). Пакет стабилен. Закрепите версию по commit hash.
+> ⚠️ **Статус:** разработка прекращена, репозиторий архивирован (с 22.04.2026). Пакет стабилен. Версия закреплена по хешу коммита, решение остаться на LeoECS — в [LeoEcsLite.md](LeoEcsLite.md).
 
 Расширение автоматически заполняет поля систем: мирами, пулами, фильтрами, shared-данными и произвольными объектами. Ручной код `Init` с `GetPool`/`Filter` больше не нужен.
 
