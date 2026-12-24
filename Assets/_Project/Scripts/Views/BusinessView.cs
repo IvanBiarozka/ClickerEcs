@@ -1,4 +1,3 @@
-using ClickToEarn.Economy;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -27,17 +26,33 @@ namespace ClickToEarn.Views
         [SerializeField] private TextMeshProUGUI titleText;
         [SerializeField] private TextMeshProUGUI managerText;
 
-        public void SetSmallImprovePrice(double price) => smallImproveText.text = $"Improve\n {MoneyFormatter.ToString(price)}$";
+        private CachedText _smallImprove;
+        private CachedText _hugeImprove;
+        private CachedText _unlock;
+        private CachedText _lvlUp;
+        private CachedText _level;
+        private CachedText _revenue;
+        private CachedText _manager;
 
-        public void SetHugeImprovePrice(double price) => hugeImproveText.text = $"Improve\n {MoneyFormatter.ToString(price)}$";
+        // Texts go through CachedText: with a manager the card is re-rendered every frame it levels up,
+        // so string formatting here would allocate every frame. Created lazily (Awake does not run in EditMode tests).
+        public void SetSmallImprovePrice(double price) =>
+            Cached(ref _smallImprove, smallImproveText).Begin().Append("Improve\n ").AppendMoney(price).Append('$').Commit();
 
-        public void SetUnlockPrice(double price) => unlockText.text = $"Unlock\n {MoneyFormatter.ToString(price)}$";
+        public void SetHugeImprovePrice(double price) =>
+            Cached(ref _hugeImprove, hugeImproveText).Begin().Append("Improve\n ").AppendMoney(price).Append('$').Commit();
 
-        public void SetLevelUpPrice(double price) => lvlUpText.text = $"Level up\n {MoneyFormatter.ToString(price)}$";
+        public void SetUnlockPrice(double price) =>
+            Cached(ref _unlock, unlockText).Begin().Append("Unlock\n ").AppendMoney(price).Append('$').Commit();
 
-        public void SetLevelText(int level) => levelText.text = $"Level: {level}";
+        public void SetLevelUpPrice(double price) =>
+            Cached(ref _lvlUp, lvlUpText).Begin().Append("Level up\n ").AppendMoney(price).Append('$').Commit();
 
-        public void SetRevenueText(double revenue) => revenueText.text = $"Revenue:\n {MoneyFormatter.ToString(revenue)}$/s";
+        public void SetLevelText(int level) =>
+            Cached(ref _level, levelText).Begin().Append("Level: ").AppendInt(level).Commit();
+
+        public void SetRevenueText(double revenue) =>
+            Cached(ref _revenue, revenueText).Begin().Append("Revenue:\n ").AppendMoney(revenue).Append("$/s").Commit();
 
         public void UpdateLevelSlider(int level, int maxLevel) => lvlSlider.value = (float)level / maxLevel;
 
@@ -47,19 +62,31 @@ namespace ClickToEarn.Views
 
         public void SetLevelUpAvailable(bool isAvailable) => lvlUpButton.interactable = isAvailable;
 
-        public void SetTitle(string title) => titleText.text = title;
+        public void SetTitle(string title)
+        {
+            if (!ReferenceEquals(titleText.text, title))
+                titleText.text = title;
+        }
 
         /// <summary>Hire button shows the price until a manager is hired; disabled while the business is locked.</summary>
         public void SetManager(bool isHired, double price, bool canHire)
         {
-            managerText.text = isHired ? "Manager hired" : $"Hire manager\n {MoneyFormatter.ToString(price)}$";
+            CachedText text = Cached(ref _manager, managerText).Begin();
+            if (isHired)
+                text.Append("Manager hired");
+            else
+                text.Append("Hire manager\n ").AppendMoney(price).Append('$');
+            text.Commit();
             HireManagerButton.interactable = !isHired && canHire;
         }
 
         public void SetUnlocked(bool isUnlocked)
         {
-            lockPanel.SetActive(!isUnlocked);
+            if (lockPanel.activeSelf == isUnlocked)
+                lockPanel.SetActive(!isUnlocked);
             unlockButton.interactable = !isUnlocked;
         }
+
+        private static CachedText Cached(ref CachedText cached, TMP_Text text) => cached ??= new CachedText(text);
     }
 }

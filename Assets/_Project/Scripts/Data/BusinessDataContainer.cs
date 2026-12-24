@@ -10,7 +10,7 @@ namespace ClickToEarn.Data
     public class BusinessDataContainer : ScriptableObject
     {
         [Header("Identity")]
-        [Tooltip("Save key. Generated automatically from the asset GUID, cannot be edited.")]
+        [Tooltip("Save key. Taken from the asset GUID once and then frozen; cannot be edited.")]
         [field:SerializeField] [field:ReadOnly] public string Id {get; private set;}
         [field:SerializeField] public string DisplayName {get; private set;}
         [Tooltip("Open from the start of a new game (and after a prestige reset).")]
@@ -35,9 +35,15 @@ namespace ClickToEarn.Data
 
 #if UNITY_EDITOR
         /// <summary>
-        /// Keeps <see cref="Id"/> equal to the asset GUID: unique per asset, stable across
-        /// renames and moves, and a duplicated asset (Ctrl+D) gets a new one. Manual edits
-        /// are reverted. Objects that are not saved as assets (e.g. in tests) are left alone.
+        /// Keeps <see cref="Id"/> a stable, unique save key without manual editing:
+        /// <list type="bullet">
+        /// <item>empty (new asset) → the asset GUID;</item>
+        /// <item>already used by another config (a Ctrl+D duplicate copies the id) → this asset's own GUID;</item>
+        /// <item>not GUID-shaped (32 hex chars, e.g. edited in the Debug inspector or YAML) → the asset GUID;</item>
+        /// <item>otherwise kept, even if it differs from the GUID: the .meta was lost or recreated and the
+        /// asset got a new GUID, but saves still refer to the old id. "Frozen" ids keep that progress.</item>
+        /// </list>
+        /// Objects that are not saved as assets (e.g. in tests) are left alone.
         /// </summary>
         private void OnValidate()
         {
@@ -46,13 +52,46 @@ namespace ClickToEarn.Data
                 || Id == guid)
                 return;
 
-            if (!string.IsNullOrEmpty(Id))
-            {
-                Debug.Log($"[BusinessDataContainer] '{name}': Id '{Id}' replaced with asset GUID '{guid}'.", this);
-            }
+            string reason = string.IsNullOrEmpty(Id) ? null
+                : !IsGuidShaped(Id) ? "is not GUID-shaped"
+                : IsIdUsedByAnotherConfig(Id, guid) ? "is already used by another config (duplicated asset?)"
+                : null;
 
+            if (!string.IsNullOrEmpty(Id) && reason == null)
+                return;
+
+            if (reason != null)
+            {
+                Debug.Log($"[BusinessDataContainer] '{name}': Id '{Id}' {reason}; replaced with asset GUID '{guid}'.", this);
+            }
             Id = guid;
             EditorUtility.SetDirty(this);
+        }
+
+        private static bool IsGuidShaped(string id)
+        {
+            if (id.Length != 32)
+                return false;
+            foreach (char c in id)
+            {
+                if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f')))
+                    return false;
+            }
+            return true;
+        }
+
+        private static bool IsIdUsedByAnotherConfig(string id, string ownGuid)
+        {
+            foreach (string otherGuid in AssetDatabase.FindAssets("t:" + nameof(BusinessDataContainer)))
+            {
+                if (otherGuid == ownGuid)
+                    continue;
+
+                BusinessDataContainer other = AssetDatabase.LoadAssetAtPath<BusinessDataContainer>(AssetDatabase.GUIDToAssetPath(otherGuid));
+                if (other != null && other.Id == id)
+                    return true;
+            }
+            return false;
         }
 #endif
     }

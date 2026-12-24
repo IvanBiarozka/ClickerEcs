@@ -9,6 +9,8 @@ namespace ClickToEarn.Services.Save
     [Serializable]
     public class GameSaveData
     {
+        /// <summary>Format version, see <see cref="SaveMigrations"/>. 0 in files written before versioning.</summary>
+        public int version;
         public BusinessSaveData[] businesses;
         public double bankBalance;
         public double totalEarned;

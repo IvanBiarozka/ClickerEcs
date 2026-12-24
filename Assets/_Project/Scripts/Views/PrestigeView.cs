@@ -6,7 +6,7 @@ namespace ClickToEarn.Views
 {
     /// <summary>
     /// Prestige panel. <see cref="Render"/> is called every frame (pending points grow with
-    /// earnings) and only rewrites text when the numbers change.
+    /// earnings); texts go through <see cref="CachedText"/>, so unchanged frames cost nothing.
     /// </summary>
     public class PrestigeView : MonoBehaviour
     {
@@ -14,19 +14,27 @@ namespace ClickToEarn.Views
         [SerializeField] private TextMeshProUGUI infoText;
         [SerializeField] private TextMeshProUGUI buttonText;
 
-        private long _shownPoints = -1;
-        private long _shownPending = -1;
+        private CachedText _info;
+        private CachedText _button;
 
         public void Render(long points, float bonusPercentPerPoint, long pendingPoints)
         {
-            if (points == _shownPoints && pendingPoints == _shownPending)
-                return;
+            _info ??= new CachedText(infoText);
+            _button ??= new CachedText(buttonText);
 
-            _shownPoints = points;
-            _shownPending = pendingPoints;
-            infoText.text = $"Prestige points: {points}\nRevenue bonus: +{points * bonusPercentPerPoint:0.#}%";
-            buttonText.text = pendingPoints > 0 ? $"Reset for\n+{pendingPoints} points" : "Earn more\nto prestige";
-            PrestigeButton.interactable = pendingPoints > 0;
+            _info.Begin().Append("Prestige points: ").AppendInt(points)
+                .Append("\nRevenue bonus: +").AppendCompact(points * bonusPercentPerPoint).Append('%').Commit();
+
+            _button.Begin();
+            if (pendingPoints > 0)
+                _button.Append("Reset for\n+").AppendInt(pendingPoints).Append(" points");
+            else
+                _button.Append("Earn more\nto prestige");
+            _button.Commit();
+
+            bool canPrestige = pendingPoints > 0;
+            if (PrestigeButton.interactable != canPrestige)
+                PrestigeButton.interactable = canPrestige;
         }
     }
 }

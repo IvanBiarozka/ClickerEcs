@@ -26,21 +26,24 @@ namespace ClickToEarn.Tests.PlayMode
         private const string ScenePath = "Assets/_Project/Scenes/Main.unity";
         private const float MaxWaitRealtimeSeconds = 10f;
 
-        private string _savePath;
-        private string _backupPath;
+        private const string BackupSuffix = ".playmode-test-backup";
+
+        private static string PathOf(string fileName) => Path.Combine(Application.persistentDataPath, fileName);
 
         [UnitySetUp]
         public IEnumerator SetUp()
         {
-            _savePath = Path.Combine(Application.persistentDataPath, SaveService.FileName);
-            _backupPath = _savePath + ".playmode-test-backup";
-
-            // A leftover backup means a previous run crashed: it holds the real save, keep it.
-            if (File.Exists(_savePath) && !File.Exists(_backupPath))
+            // Move the developer's save files (main, temp, backup) aside. A leftover test backup
+            // means a previous run crashed: it holds the real file, keep it.
+            foreach (string fileName in SaveService.AllFileNames)
             {
-                File.Move(_savePath, _backupPath);
+                string path = PathOf(fileName);
+                if (File.Exists(path) && !File.Exists(path + BackupSuffix))
+                {
+                    File.Move(path, path + BackupSuffix);
+                }
+                File.Delete(path);
             }
-            File.Delete(_savePath);
 
 #if UNITY_EDITOR
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(
@@ -58,7 +61,7 @@ namespace ClickToEarn.Tests.PlayMode
         {
             Time.timeScale = 1f;
 
-            // Destroying the scope disposes EcsGame, so its final save lands before we restore the real file.
+            // Destroying the scope disposes EcsGame, so its final save lands before we restore the real files.
             GameLifetimeScope scope = Object.FindAnyObjectByType<GameLifetimeScope>();
             if (scope != null)
             {
@@ -66,10 +69,14 @@ namespace ClickToEarn.Tests.PlayMode
             }
             yield return null;
 
-            File.Delete(_savePath);
-            if (File.Exists(_backupPath))
+            foreach (string fileName in SaveService.AllFileNames)
             {
-                File.Move(_backupPath, _savePath);
+                string path = PathOf(fileName);
+                File.Delete(path);
+                if (File.Exists(path + BackupSuffix))
+                {
+                    File.Move(path + BackupSuffix, path);
+                }
             }
         }
 

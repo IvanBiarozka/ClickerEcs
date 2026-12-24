@@ -1,3 +1,6 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Text.RegularExpressions;
 using ClickToEarn.Data;
 using NUnit.Framework;
 using UnityEditor;
@@ -6,8 +9,8 @@ using UnityEngine;
 namespace ClickToEarn.Tests.EditMode
 {
     /// <summary>
-    /// Save files are keyed by <see cref="BusinessDataContainer.Id"/>, which must always
-    /// equal the asset GUID. Checks the real project assets and the OnValidate behaviour.
+    /// Save files are keyed by <see cref="BusinessDataContainer.Id"/>: taken from the asset GUID once,
+    /// then frozen. Checks the real project assets (on disk) and the OnValidate behaviour.
     /// </summary>
     public class BusinessDataAssetsTests
     {
@@ -20,18 +23,23 @@ namespace ClickToEarn.Tests.EditMode
                 AssetDatabase.DeleteAsset(TempRoot);
         }
 
+        /// <summary>Reads the id from the asset file itself: loading would run OnValidate and hide a stale value.</summary>
         [Test]
-        public void ProjectConfigs_IdEqualsAssetGuid()
+        public void ProjectConfigs_IdsOnDiskAreGuidShapedAndUnique()
         {
             string[] guids = AssetDatabase.FindAssets("t:" + nameof(BusinessDataContainer), new[] { "Assets/_Project" });
             Assert.That(guids, Is.Not.Empty, "No BusinessDataContainer assets found.");
 
+            HashSet<string> ids = new HashSet<string>();
             foreach (string guid in guids)
             {
                 string path = AssetDatabase.GUIDToAssetPath(guid);
-                BusinessDataContainer config = AssetDatabase.LoadAssetAtPath<BusinessDataContainer>(path);
+                Match match = Regex.Match(File.ReadAllText(path), @"<Id>k__BackingField: ([^\r\n]*)");
+                Assert.That(match.Success, Is.True, $"{path} has no Id on disk.");
 
-                Assert.That(config.Id, Is.EqualTo(guid), $"Id of {path} does not match its GUID.");
+                string id = match.Groups[1].Value.Trim();
+                Assert.That(id, Does.Match("^[0-9a-f]{32}$"), $"Id of {path} on disk is not GUID-shaped: '{id}'.");
+                Assert.That(ids.Add(id), Is.True, $"Duplicate Id '{id}' on disk ({path}).");
             }
         }
 
@@ -57,6 +65,24 @@ namespace ClickToEarn.Tests.EditMode
 
             Assert.That(copy.Id, Is.EqualTo(AssetDatabase.AssetPathToGUID(copyPath)));
             Assert.That(copy.Id, Is.Not.EqualTo(original.Id));
+        }
+
+        [Test]
+        public void IdFromLostMeta_IsKeptAndNotResetToNewGuid()
+        {
+            string path = CreateTempAsset("LostMeta.asset");
+            Reload(path);
+            const string oldId = "0123456789abcdef0123456789abcdef";
+            string yaml = File.ReadAllText(path);
+            yaml = Regex.Replace(yaml, @"<Id>k__BackingField:[^\n]*", "<Id>k__BackingField: " + oldId);
+            if (!yaml.Contains(oldId))
+                yaml = yaml.TrimEnd() + "\n  <Id>k__BackingField: " + oldId + "\n";
+            File.WriteAllText(path, yaml);
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+
+            BusinessDataContainer config = Reload(path);
+
+            Assert.That(config.Id, Is.EqualTo(oldId));
         }
 
         [Test]

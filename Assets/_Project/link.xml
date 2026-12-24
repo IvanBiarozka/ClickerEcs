@@ -1,0 +1,14 @@
+<!--
+  Keeps reflection-driven code from IL2CPP managed stripping (WebGL, Android, iOS):
+  ecslite-di fills system fields (EcsFilterInject, EcsPoolInject, ...) by reflection,
+  VContainer creates services and entry points by reflection, JsonUtility reads save DTO fields.
+  At the default "Minimal" stripping level these assemblies are kept anyway; this file makes
+  raising the level safe.
+-->
+<linker>
+  <assembly fullname="ClickToEarn.Runtime" preserve="all"/>
+  <assembly fullname="Leopotam.EcsLite" preserve="all"/>
+  <assembly fullname="Leopotam.EcsLite.Di" preserve="all"/>
+  <assembly fullname="Leopotam.EcsLite.Unity.Ugui" preserve="all"/>
+  <assembly fullname="VContainer" preserve="all"/>
+</linker>
